@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/frn_train.parquet
+面试讲述稿.md
+简历项目条目.md

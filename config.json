@@ -1,0 +1,12 @@
+{
+  "dataset": "Dingdong-Inc/FreshRetailNet-50K",
+  "dataset_url": "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K",
+  "license": "CC BY 4.0",
+  "city_id": 0,
+  "store_ids": [18, 235, 263],
+  "n_sku": 40,
+  "core_hours": [6, 22],
+  "unit_scale": 10,
+  "seed": 20261220,
+  "note": "hours_sale is globally scaled/desensitized by the data publisher; unit_scale=10 converts to business units. Costs/margins/transfer fees are stated assumptions; fulfillment backtest is a semi-physical simulation on the real demand stream."
+}
