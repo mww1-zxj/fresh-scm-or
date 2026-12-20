@@ -5,7 +5,7 @@ Transfer decided at epoch start arrives same epoch (0.5-2h < 4h epoch);
 DC order lead time 1 epoch (4h) unless scenario delays it.
 Costs are stated assumptions (see config/docs), not publisher data."""
 import numpy as np
-from .config import LANES, MIN_SHIPMENT, HOLDING_RATE, WASTE_DISPOSAL, SHORTAGE_PENALTY_MULT, TERMINAL_CREDIT
+from .config import LANES, MIN_SHIPMENT, HOLDING_RATE, WASTE_DISPOSAL, SHORTAGE_PENALTY_MULT, TERMINAL_CREDIT, AGE_BUCKETS
 
 MAX_R = 40  # remaining-epoch buckets
 
@@ -24,8 +24,8 @@ class Simulator:
             # spread initial stock over remaining-life buckets
             r=int(self.shelf_ep[i]); w=rng.dirichlet(np.ones(r))
             self.lots[i,:r]=init_inv[i]*w
-        self.pending=np.zeros(self.S)  # arrives next epoch start
-        self.pending2=np.zeros(self.S) # arrives in 2 epochs (delay scenario)
+        self.pending=np.zeros(self.S)  # arrives at next step() start (= OR pending_t0)
+        self.pending2=np.zeros(self.S) # arrives one epoch later (= OR pending_t1)
         self.tot=dict(sales=0.,demand=0.,shortage=0.,waste=0.,purchase_cost=0.,
             transfer_cost=0.,holding_cost=0.,shortage_cost=0.,waste_cost=0.,
             trips=0,stockout_epochs=0,series_epochs=0,inv_sum=0.,epochs=0,fifo_violations=0)
@@ -33,8 +33,8 @@ class Simulator:
     @property
     def inv(self): return self.lots.sum(1)
     def age_profile(self):
-        """Buckets r=1..6 remaining epochs + long (>6), for OR model."""
-        prof=np.zeros((self.S,7)); prof[:,:6]=self.lots[:,:6]; prof[:,6]=self.lots[:,6:].sum(1)
+        """AGE_BUCKETS=7 buckets r=1..6 remaining epochs + long (>6), for OR model."""
+        prof=np.zeros((self.S,AGE_BUCKETS)); prof[:,:6]=self.lots[:,:6]; prof[:,6]=self.lots[:,6:].sum(1)
         return prof
     def step(self, demand, order, transfer, lead_epochs=1):
         """transfer: dict lane_idx -> per-SKU qty array. Returns epoch record."""

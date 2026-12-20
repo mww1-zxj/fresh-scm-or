@@ -4,833 +4,1214 @@
   "days": 90,
   "core_hours": 16,
   "rows": 172800,
-  "core_stockout_rate": 0.22322916666666667,
-  "mean_units_per_core_hour": 1.341691493988037,
-  "zero_stockout_day_share": 0.48305555555555557,
+  "core_stockout_rate": 0.2153298611111111,
+  "mean_units_per_core_hour": 1.3482072353363037,
+  "zero_stockout_day_share": 0.4897222222222222,
   "n_common_skus": 95,
-  "night_sales_share": 0.06083553462800922,
+  "night_sales_share": 0.06060478983484693,
   "parquet_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
   "dates": [
    "2024-03-28",
    "2024-06-25"
   ]
  },
+ "restoration_selection": {
+  "method": "hourshare",
+  "scores": {
+   "hourshare": 0.8323756211455812,
+   "discard": 0.88375648745973,
+   "tobit_em_nb": 0.9405000137655002,
+   "ipw": 0.8820046137407296
+  },
+  "k_fitted": 3.232371392529249,
+  "k_source": "moment fit on uncensored train hours (series x hour mu)",
+  "criterion": "masking afternoon WAPE + |BiasPct|/100 (selection window days 60-74)"
+ },
  "restoration_uplift": {
   "naive": 1.0,
-  "discard": 1.1949671506881714,
-  "hourshare": 1.2954297065734863,
-  "tobit_em_nb": 1.2074995040893555,
-  "ipw": 1.1968904733657837
+  "discard": 1.1913892030715942,
+  "hourshare": 1.2792421579360962,
+  "tobit_em_nb": 1.2040632963180542,
+  "ipw": 1.1934599876403809
  },
  "masking": {
   "naive_masked": {
    "afternoon_wape": 1.0,
    "afternoon_bias_pct": -100.0,
-   "day_total_bias_pct": -37.58727912571844
+   "day_total_bias_pct": -38.09390178105515
   },
   "hourshare": {
-   "afternoon_wape": 0.8116680824992458,
-   "afternoon_bias_pct": 1.5387949565360848,
-   "day_total_bias_pct": 0.5783911554856966
+   "afternoon_wape": 0.8210249171392928,
+   "afternoon_bias_pct": -1.1350704006288392,
+   "day_total_bias_pct": -0.4323926035613778
   },
   "discard": {
-   "afternoon_wape": 0.8357181180175605,
-   "afternoon_bias_pct": 2.4396220584426622,
-   "day_total_bias_pct": 0.9169875527194412
+   "afternoon_wape": 0.8420331387211378,
+   "afternoon_bias_pct": 4.172334873859214,
+   "day_total_bias_pct": 1.5894051488246395
   },
   "tobit_em_nb": {
-   "afternoon_wape": 0.8448552574303961,
-   "afternoon_bias_pct": 6.257829966931993,
-   "day_total_bias_pct": 2.3521480168835818
+   "afternoon_wape": 0.8532378819344487,
+   "afternoon_bias_pct": 8.726213183105147,
+   "day_total_bias_pct": 3.3241550791775607
   },
   "ipw": {
-   "afternoon_wape": 0.8414701882393969,
-   "afternoon_bias_pct": 1.8684074982256413,
-   "day_total_bias_pct": 0.7022835415639251
+   "afternoon_wape": 0.8418100085049669,
+   "afternoon_bias_pct": 4.019460523576264,
+   "day_total_bias_pct": 1.5311693439794267
   },
-  "oracle": {
-   "afternoon_wape": 0.7652794252694737,
-   "afternoon_bias_pct": 1.001655924808483,
-   "day_total_bias_pct": 0.37649520833706096
+  "in_sample_model_upper_bound": {
+   "afternoon_wape": 0.7877840698978077,
+   "afternoon_bias_pct": 1.6795677037408117,
+   "day_total_bias_pct": 0.6398128714093474
   },
   "_meta": {
-   "n_zero_stockout_days": 1919,
+   "n_zero_stockout_days": 981,
    "cut_core_hour_idx": 8,
-   "note": "zero-stockout days are a selected subset (lower demand/higher stock); oracle is an upper bound"
+   "eval_window": [
+    60,
+    75
+   ],
+   "note": "zero-stockout days are a selected subset (lower demand/higher stock); in_sample_model_upper_bound refits on unmasked masking truth and is not deployable"
   }
  },
  "masking_patterns": {
   "patterns": {
    "afternoon_cut14h": {
     "hourshare": {
-     "censored_wape": 0.8116680824992458,
-     "censored_bias_pct": 1.5387949565360848
+     "censored_wape": 0.8210249171392928,
+     "censored_bias_pct": -1.1350704006288392
     },
     "discard": {
-     "censored_wape": 0.8357181180175605,
-     "censored_bias_pct": 2.4396220584426622
+     "censored_wape": 0.8420331387211378,
+     "censored_bias_pct": 4.172334873859214
     },
     "tobit_em_nb": {
-     "censored_wape": 0.8448552574303961,
-     "censored_bias_pct": 6.257829966931993
+     "censored_wape": 0.8532378819344487,
+     "censored_bias_pct": 8.726213183105147
     },
     "ipw": {
-     "censored_wape": 0.8414701882393969,
-     "censored_bias_pct": 1.8684074982256413
+     "censored_wape": 0.8418100085049669,
+     "censored_bias_pct": 4.019460523576264
     }
    },
    "morning_peak_cut8h": {
     "hourshare": {
-     "censored_wape": 0.8322999198204272,
-     "censored_bias_pct": 3.474236695921466
+     "censored_wape": 0.8334104856446396,
+     "censored_bias_pct": 1.3812523206124128
     },
     "discard": {
-     "censored_wape": 0.741342502172406,
-     "censored_bias_pct": 0.682041834792945
+     "censored_wape": 0.7555402517232439,
+     "censored_bias_pct": 6.400928579328985
     },
     "tobit_em_nb": {
-     "censored_wape": 0.7542516677610913,
-     "censored_bias_pct": 4.319523829302926
+     "censored_wape": 0.7713022492824295,
+     "censored_bias_pct": 10.16287841955946
     },
     "ipw": {
-     "censored_wape": 0.7475417553451373,
-     "censored_bias_pct": 0.20042589654144516
+     "censored_wape": 0.7529410890626237,
+     "censored_bias_pct": 5.40385210796492
     }
    },
    "random_start": {
     "hourshare": {
-     "censored_wape": 0.8493572572647193,
-     "censored_bias_pct": 3.021156899219905
+     "censored_wape": 0.8327528021444685,
+     "censored_bias_pct": -3.927032141484626
     },
     "discard": {
-     "censored_wape": 0.8212845942488907,
-     "censored_bias_pct": 2.551805184530436
+     "censored_wape": 0.8191321773532421,
+     "censored_bias_pct": 5.142393438584001
     },
     "tobit_em_nb": {
-     "censored_wape": 0.8313272761373139,
-     "censored_bias_pct": 6.431465834696599
+     "censored_wape": 0.8356370686630613,
+     "censored_bias_pct": 9.929262397820683
     },
     "ipw": {
-     "censored_wape": 0.8262835353925024,
-     "censored_bias_pct": 2.185860619537534
+     "censored_wape": 0.8185986012839156,
+     "censored_bias_pct": 4.730466818471147
     }
    }
   },
   "strata_afternoon": {
    "weekday": {
     "hourshare": {
-     "n": 1387,
-     "censored_bias_pct": 7.872204945422648
+     "n": 753,
+     "censored_bias_pct": 4.545061972462372
     },
     "discard": {
-     "n": 1387,
-     "censored_bias_pct": 5.036456766044585
+     "n": 753,
+     "censored_bias_pct": 7.310001758565904
     },
     "tobit_em_nb": {
-     "n": 1387,
-     "censored_bias_pct": 9.492960488944446
+     "n": 753,
+     "censored_bias_pct": 12.460483447531441
     },
     "ipw": {
-     "n": 1387,
-     "censored_bias_pct": 4.559118067879445
+     "n": 753,
+     "censored_bias_pct": 7.4857803359422315
     }
    },
    "weekend": {
     "hourshare": {
-     "n": 532,
-     "censored_bias_pct": -12.642190002260872
+     "n": 228,
+     "censored_bias_pct": -16.560192583717555
     },
     "discard": {
-     "n": 532,
-     "censored_bias_pct": -3.374887659640323
+     "n": 228,
+     "censored_bias_pct": -4.3483987794117285
     },
     "tobit_em_nb": {
-     "n": 532,
-     "censored_bias_pct": -0.9858724544975288
+     "n": 228,
+     "censored_bias_pct": -1.4146728579190937
     },
     "ipw": {
-     "n": 532,
-     "censored_bias_pct": -4.1562973896138855
+     "n": 228,
+     "censored_bias_pct": -5.393771971621362
     }
    },
    "sales_low": {
     "hourshare": {
-     "n": 656,
-     "censored_bias_pct": -4.249718577355173
+     "n": 329,
+     "censored_bias_pct": -9.352759084536059
     },
     "discard": {
-     "n": 656,
-     "censored_bias_pct": 90.58828925289718
+     "n": 329,
+     "censored_bias_pct": 88.47738579461061
     },
     "tobit_em_nb": {
-     "n": 656,
-     "censored_bias_pct": 99.0657084704651
+     "n": 329,
+     "censored_bias_pct": 96.06499870186487
     },
     "ipw": {
-     "n": 656,
-     "censored_bias_pct": 93.365222670367
+     "n": 329,
+     "censored_bias_pct": 90.46392382446295
     }
    },
    "sales_mid": {
     "hourshare": {
-     "n": 650,
-     "censored_bias_pct": -3.7730323801056445
+     "n": 328,
+     "censored_bias_pct": -4.719822032920624
     },
     "discard": {
-     "n": 650,
-     "censored_bias_pct": 17.008189917552503
+     "n": 328,
+     "censored_bias_pct": 17.258401682994887
     },
     "tobit_em_nb": {
-     "n": 650,
-     "censored_bias_pct": 21.88655701771066
+     "n": 328,
+     "censored_bias_pct": 22.337318899870972
     },
     "ipw": {
-     "n": 650,
-     "censored_bias_pct": 17.39221143969021
+     "n": 328,
+     "censored_bias_pct": 16.481030769183853
     }
    },
    "sales_high": {
     "hourshare": {
-     "n": 613,
-     "censored_bias_pct": 4.669633384569498
+     "n": 324,
+     "censored_bias_pct": 1.6428888369901387
     },
     "discard": {
-     "n": 613,
-     "censored_bias_pct": -19.362688363061544
+     "n": 324,
+     "censored_bias_pct": -15.591796476868721
     },
     "tobit_em_nb": {
-     "n": 613,
-     "censored_bias_pct": -16.810057690626774
+     "n": 324,
+     "censored_bias_pct": -11.76909476608798
     },
     "ipw": {
-     "n": 613,
-     "censored_bias_pct": -20.91880983863756
+     "n": 324,
+     "censored_bias_pct": -15.893515992065216
     }
    }
   },
-  "n_zero_stockout_days": 1919,
+  "n_zero_stockout_days": 981,
+  "eval_window": [
+   60,
+   75
+  ],
   "note": "zero-stockout days skew to lower demand/higher stock; stratified + multi-pattern to bound selection bias"
  },
  "forecast": {
   "selection_wape_by_max_iter": {
-   "150": 0.6748037948072794,
-   "300": 0.6749383132035423
+   "150": 0.6828424609397801,
+   "300": 0.6854756458005922
   },
   "chosen_max_iter": 150,
   "test_restored_target": {
-   "wape_uncensored": 0.6651576525503684,
-   "bias_uncensored_pct": -16.132534880924716,
-   "pinball50_uncensored": 0.6181902658704985,
-   "pinball90_uncensored": 0.36480792692354624,
-   "coverage90_uncensored": 0.8772218159193128,
-   "wape_vs_restored_all": 0.6094128415179663,
-   "censored_bias_vs_restored_pct": -16.6323098554982
+   "wape_uncensored": 0.6546261395159292,
+   "bias_uncensored_pct": -17.700556002177365,
+   "pinball50_uncensored": 0.6094788629828001,
+   "pinball90_uncensored": 0.367623454347468,
+   "coverage90_uncensored": 0.8832246406599287,
+   "wape_vs_restored_all": 0.6290764692537683,
+   "censored_bias_vs_restored_pct": -40.88015949106952
   },
   "test_observed_target": {
-   "wape_uncensored": 0.7791197522753421,
-   "bias_uncensored_pct": -59.51188329535724,
-   "pinball50_uncensored": 0.7232428391958581,
-   "pinball90_uncensored": 0.36774559901208415,
-   "coverage90_uncensored": 0.866343786965974,
-   "wape_vs_restored_all": 0.7692096566985183,
-   "censored_bias_vs_restored_pct": -68.10746709801924
+   "wape_uncensored": 0.6713176764984004,
+   "bias_uncensored_pct": -40.91976388266893,
+   "pinball50_uncensored": 0.6250041291125188,
+   "pinball90_uncensored": 0.3610932630406495,
+   "coverage90_uncensored": 0.8672549328336112,
+   "wape_vs_restored_all": 0.683190500317391,
+   "censored_bias_vs_restored_pct": -68.73766337828536
   },
   "seasonal_naive": {
-   "wape_uncensored": 0.789507529116166
+   "wape_uncensored": 0.8145373660825024
   }
+ },
+ "rolling_forecast": {
+  "first_day": 75,
+  "n_days": 10,
+  "max_iter": 150,
+  "method": "daily rolling refit (train<origin): Poisson mean + P90 quantile on restored series, hours aggregated to 4h epochs"
  },
  "backtest": {
   "overall": {
    "B0_sS_naive": {
-    "fill_rate": 0.5912580608726381,
-    "waste_rate": 0.0015478429786339942,
-    "net_cost": 444325.4705276996,
-    "gross_cost": 447126.33972162014,
+    "fill_rate": 0.539120001829837,
+    "waste_rate": 0.0028676534500203404,
+    "net_cost": 472858.25366144936,
+    "gross_cost": 475510.39549086674,
     "trips": 0.0,
-    "stockout_series_epoch_rate": 0.40460069444444446,
-    "avg_inventory": 434.2984982054637
+    "stockout_series_epoch_rate": 0.42728124999999995,
+    "avg_inventory": 411.1903904859345
    },
    "B1_no_restore_indep": {
-    "fill_rate": 0.6562185020006044,
-    "waste_rate": 0.0013194250104874353,
-    "net_cost": 420734.4036355192,
-    "gross_cost": 423532.73001872614,
+    "fill_rate": 0.5943282542823272,
+    "waste_rate": 0.0026692031522323354,
+    "net_cost": 452650.7264843496,
+    "gross_cost": 455227.3767919682,
     "trips": 0.0,
-    "stockout_series_epoch_rate": 0.3656840277777778,
-    "avg_inventory": 466.0295826867104
+    "stockout_series_epoch_rate": 0.39301822916666673,
+    "avg_inventory": 445.19774184273365
+   },
+   "B2_static_profile": {
+    "fill_rate": 0.6789739909059517,
+    "waste_rate": 0.003359901052136671,
+    "net_cost": 415637.2799621128,
+    "gross_cost": 419780.30106587167,
+    "trips": 0.0,
+    "stockout_series_epoch_rate": 0.3028671875,
+    "avg_inventory": 659.3606817031979
    },
    "B2_restore_indep": {
-    "fill_rate": 0.7276393892954149,
-    "waste_rate": 0.0019610308391719636,
-    "net_cost": 390482.16638133524,
-    "gross_cost": 394569.3966776975,
+    "fill_rate": 0.7039763342353742,
+    "waste_rate": 0.005976758841724161,
+    "net_cost": 401582.4597561935,
+    "gross_cost": 405501.8798360013,
     "trips": 0.0,
-    "stockout_series_epoch_rate": 0.2809479166666667,
-    "avg_inventory": 637.9437717404019
+    "stockout_series_epoch_rate": 0.2757604166666667,
+    "avg_inventory": 736.8165483602152
    },
    "B3_restore_joint_notransfer": {
-    "fill_rate": 0.8021557319447074,
-    "waste_rate": 0.003371963594689641,
-    "net_cost": 366218.7069320251,
-    "gross_cost": 371811.02388450876,
+    "fill_rate": 0.7073566620954974,
+    "waste_rate": 0.006496006361396601,
+    "net_cost": 401362.60542713845,
+    "gross_cost": 404955.0340101225,
     "trips": 0.0,
-    "stockout_series_epoch_rate": 0.20886805555555554,
-    "avg_inventory": 987.0673019509665
+    "stockout_series_epoch_rate": 0.279,
+    "avg_inventory": 745.9813240877523
    },
    "B4_full_or": {
-    "fill_rate": 0.8021292388065054,
-    "waste_rate": 0.003372108525531214,
-    "net_cost": 366220.33589187835,
-    "gross_cost": 371813.8872783621,
-    "trips": 0.0,
-    "stockout_series_epoch_rate": 0.2088159722222222,
-    "avg_inventory": 987.1166512766403
+    "fill_rate": 0.7417906942154444,
+    "waste_rate": 0.0055367500854148054,
+    "net_cost": 390462.7707253574,
+    "gross_cost": 394303.81529570214,
+    "trips": 89.325,
+    "stockout_series_epoch_rate": 0.24334895833333334,
+    "avg_inventory": 771.620158326403
    },
    "B5_oracle": {
-    "fill_rate": 0.931037082433665,
-    "waste_rate": 0.0008495037322479549,
-    "net_cost": 298327.54440352565,
-    "gross_cost": 298801.47306109004,
-    "trips": 1.5333333333333334,
-    "stockout_series_epoch_rate": 0.06660416666666667,
-    "avg_inventory": 114.20321686954213
+    "fill_rate": 0.9210040215685609,
+    "waste_rate": 6.072325121061062e-05,
+    "net_cost": 308371.6777077601,
+    "gross_cost": 308371.67770815524,
+    "trips": 3.8125,
+    "stockout_series_epoch_rate": 0.05805989583333333,
+    "avg_inventory": 59.860405995429005
    }
   },
   "by_scenario": {
    "normal": {
     "B0_sS_naive": {
-     "fill_rate": 0.6460327228567854,
-     "waste_rate": 0.0019572702814400844,
-     "net_cost": 369386.30324942095,
-     "trips": 0.0
+     "fill_rate": 0.6157868519833547,
+     "waste_rate": 0.0036886085504793053,
+     "net_cost": 386919.2055123253,
+     "trips": 0.0,
+     "avg_inventory": 455.7699249114856
     },
     "B1_no_restore_indep": {
-     "fill_rate": 0.7128330449405555,
-     "waste_rate": 0.001953955454273565,
-     "net_cost": 348227.49601710576,
-     "trips": 0.0
+     "fill_rate": 0.6763473172509736,
+     "waste_rate": 0.003453827029613836,
+     "net_cost": 367292.0350940108,
+     "trips": 0.0,
+     "avg_inventory": 504.17658854348656
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.7653396828225073,
+     "waste_rate": 0.004495838050211279,
+     "net_cost": 333697.88719286374,
+     "trips": 0.0,
+     "avg_inventory": 748.759128871906
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7838959592957037,
-     "waste_rate": 0.0028308562156952135,
-     "net_cost": 321928.31912182836,
-     "trips": 0.0
+     "fill_rate": 0.7859491545713506,
+     "waste_rate": 0.008523855780235411,
+     "net_cost": 323988.56679577654,
+     "trips": 0.0,
+     "avg_inventory": 823.3274220116261
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.8422663655763726,
-     "waste_rate": 0.0046490720576338376,
-     "net_cost": 304213.4036152604,
-     "trips": 0.0
+     "fill_rate": 0.7692099621740398,
+     "waste_rate": 0.007590111761579343,
+     "net_cost": 329387.7192494812,
+     "trips": 0.0,
+     "avg_inventory": 752.0119558478796
     },
     "B4_full_or": {
-     "fill_rate": 0.8422663655763726,
-     "waste_rate": 0.0046490720576338376,
-     "net_cost": 304213.4036152603,
-     "trips": 0.0
+     "fill_rate": 0.7843228200388401,
+     "waste_rate": 0.005608543685408692,
+     "net_cost": 325330.92156441376,
+     "trips": 82.1,
+     "avg_inventory": 751.2818533804073
     },
     "B5_oracle": {
-     "fill_rate": 0.9930839474169201,
-     "waste_rate": 4.040090144495932e-05,
-     "net_cost": 239945.1127405882,
-     "trips": 0.0
+     "fill_rate": 0.9950036995591909,
+     "waste_rate": 4.293552563567464e-05,
+     "net_cost": 250463.09889524576,
+     "trips": 4.0,
+     "avg_inventory": 28.17195808617391
     }
    },
    "demand_up20": {
     "B0_sS_naive": {
-     "fill_rate": 0.5781442861719552,
-     "waste_rate": 0.0011901419149575056,
-     "net_cost": 470767.0343893042,
-     "trips": 0.0
+     "fill_rate": 0.5487606985547026,
+     "waste_rate": 0.0020588538412253427,
+     "net_cost": 493569.0803614673,
+     "trips": 0.0,
+     "avg_inventory": 387.0964066673373
     },
     "B1_no_restore_indep": {
-     "fill_rate": 0.639141410811338,
-     "waste_rate": 0.0010544928774054842,
-     "net_cost": 447705.2936552932,
-     "trips": 0.0
+     "fill_rate": 0.6027421506903126,
+     "waste_rate": 0.00195949580973783,
+     "net_cost": 473277.25279930234,
+     "trips": 0.0,
+     "avg_inventory": 410.16448532055136
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.6947051769367826,
+     "waste_rate": 0.002443487571424459,
+     "net_cost": 431385.56768050435,
+     "trips": 0.0,
+     "avg_inventory": 621.9236530883417
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7134680148328816,
-     "waste_rate": 0.0015077022119124694,
-     "net_cost": 415079.1197688662,
-     "trips": 0.0
+     "fill_rate": 0.7171423273578281,
+     "waste_rate": 0.004043129903605491,
+     "net_cost": 417300.66595129954,
+     "trips": 0.0,
+     "avg_inventory": 678.9755542117435
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7773685068835735,
-     "waste_rate": 0.0025356304334173893,
-     "net_cost": 391325.6399253168,
-     "trips": 0.0
+     "fill_rate": 0.6962604825242613,
+     "waste_rate": 0.003623097909071335,
+     "net_cost": 425613.75015923445,
+     "trips": 0.0,
+     "avg_inventory": 605.2794913443133
     },
     "B4_full_or": {
-     "fill_rate": 0.7773685068835735,
-     "waste_rate": 0.002535630433417389,
-     "net_cost": 391325.6399253168,
-     "trips": 0.0
+     "fill_rate": 0.7119145204086378,
+     "waste_rate": 0.0024970986827443915,
+     "net_cost": 420545.60701844434,
+     "trips": 86.5,
+     "avg_inventory": 604.0531005760572
     },
     "B5_oracle": {
-     "fill_rate": 0.9908641808964816,
-     "waste_rate": 1.2383202045103867e-05,
-     "net_cost": 290197.5977537508,
-     "trips": 0.0
+     "fill_rate": 0.9916902727208928,
+     "waste_rate": 4.165511878139129e-05,
+     "net_cost": 304407.2885183258,
+     "trips": 4.0,
+     "avg_inventory": 50.57573649994363
     }
    },
    "heatwave": {
     "B0_sS_naive": {
-     "fill_rate": 0.589585103588002,
-     "waste_rate": 0.0012898881548364192,
-     "net_cost": 484232.12766625395,
-     "trips": 0.0
+     "fill_rate": 0.5590423720423691,
+     "waste_rate": 0.0020727497756942363,
+     "net_cost": 510404.0597564024,
+     "trips": 0.0,
+     "avg_inventory": 423.6551026464769
     },
     "B1_no_restore_indep": {
-     "fill_rate": 0.6524429938393743,
-     "waste_rate": 0.0010166773751007837,
-     "net_cost": 459392.5004134953,
-     "trips": 0.0
+     "fill_rate": 0.6143854371713052,
+     "waste_rate": 0.002127953725942637,
+     "net_cost": 488391.22015478776,
+     "trips": 0.0,
+     "avg_inventory": 450.3050470805867
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.7070552167139796,
+     "waste_rate": 0.0027285584652380363,
+     "net_cost": 444573.2234273415,
+     "trips": 0.0,
+     "avg_inventory": 681.4591364611191
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7268933206872558,
-     "waste_rate": 0.001610634319108158,
-     "net_cost": 425207.9607436696,
-     "trips": 0.0
+     "fill_rate": 0.731509913544181,
+     "waste_rate": 0.00470418108374142,
+     "net_cost": 429176.409231142,
+     "trips": 0.0,
+     "avg_inventory": 756.7955531546849
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.791653213737055,
-     "waste_rate": 0.002669410433388267,
-     "net_cost": 400246.2922074456,
-     "trips": 0.0
+     "fill_rate": 0.7131491730895992,
+     "waste_rate": 0.004136142233018119,
+     "net_cost": 436669.3429341753,
+     "trips": 0.0,
+     "avg_inventory": 680.3349787776049
     },
     "B4_full_or": {
-     "fill_rate": 0.7916584277923151,
-     "waste_rate": 0.002669385911569873,
-     "net_cost": 400246.6698381485,
-     "trips": 0.0
+     "fill_rate": 0.7287647610624155,
+     "waste_rate": 0.003034403156913484,
+     "net_cost": 431575.73400453135,
+     "trips": 90.6,
+     "avg_inventory": 680.7742278423402
     },
     "B5_oracle": {
-     "fill_rate": 0.9913989131953759,
-     "waste_rate": 1.781630613505497e-05,
-     "net_cost": 301349.8851782789,
-     "trips": 0.0
+     "fill_rate": 0.9894576789678089,
+     "waste_rate": 5.126817471433348e-05,
+     "net_cost": 317063.6157783859,
+     "trips": 4.2,
+     "avg_inventory": 61.77745735557895
     }
    },
    "supply_delay": {
     "B0_sS_naive": {
-     "fill_rate": 0.48434442243943926,
-     "waste_rate": 0.0015364715054095182,
-     "net_cost": 422702.4682535978,
-     "trips": 0.0
+     "fill_rate": 0.45970320707988027,
+     "waste_rate": 0.0022674548381154255,
+     "net_cost": 439354.04848532035,
+     "trips": 0.0,
+     "avg_inventory": 347.8024269931294
     },
     "B1_no_restore_indep": {
-     "fill_rate": 0.5508275741290651,
-     "waste_rate": 0.0009097456447581598,
-     "net_cost": 401651.7985742609,
-     "trips": 0.0
+     "fill_rate": 0.52164303531435,
+     "waste_rate": 0.001721675907633155,
+     "net_cost": 419220.54964189586,
+     "trips": 0.0,
+     "avg_inventory": 372.28711624496475
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.5976946193885404,
+     "waste_rate": 0.0019326056831794325,
+     "net_cost": 390693.6220000824,
+     "trips": 0.0,
+     "avg_inventory": 495.7557102953523
     },
     "B2_restore_indep": {
-     "fill_rate": 0.6131301675020598,
-     "waste_rate": 0.0013589302898792258,
-     "net_cost": 379391.5109628541,
-     "trips": 0.0
+     "fill_rate": 0.6037387197707794,
+     "waste_rate": 0.0030629692613933323,
+     "net_cost": 383863.5827601006,
+     "trips": 0.0,
+     "avg_inventory": 516.4824912693814
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7425701974371425,
-     "waste_rate": 0.002654774913801123,
-     "net_cost": 348599.1416803271,
-     "trips": 0.0
+     "fill_rate": 0.7371438265400808,
+     "waste_rate": 0.01198486165985432,
+     "net_cost": 341519.367409793,
+     "trips": 0.0,
+     "avg_inventory": 973.4825918875677
     },
     "B4_full_or": {
-     "fill_rate": 0.7426569723254615,
-     "waste_rate": 0.0026544197625974165,
-     "net_cost": 348545.04488888086,
-     "trips": 0.0
+     "fill_rate": 0.7539335243579591,
+     "waste_rate": 0.008402757858667781,
+     "net_cost": 336341.68939397717,
+     "trips": 96.2,
+     "avg_inventory": 967.4789088558842
     },
     "B5_oracle": {
-     "fill_rate": 0.6251878096167142,
-     "waste_rate": 0.004919929430029913,
-     "net_cost": 371331.9353948595,
-     "trips": 8.7
+     "fill_rate": 0.8192089312040494,
+     "waste_rate": 3.610435319982236e-05,
+     "net_cost": 282610.12926511443,
+     "trips": 2.6,
+     "avg_inventory": 98.77848414001943
     }
    },
    "promo": {
     "B0_sS_naive": {
-     "fill_rate": 0.6387286582885316,
-     "waste_rate": 0.0017930016159492077,
-     "net_cost": 500478.4694223268,
-     "trips": 0.0
+     "fill_rate": 0.606818050737975,
+     "waste_rate": 0.003677976859659082,
+     "net_cost": 526247.2112735317,
+     "trips": 0.0,
+     "avg_inventory": 567.4042690531819
     },
     "B1_no_restore_indep": {
-     "fill_rate": 0.7070974811691754,
-     "waste_rate": 0.0016313491161134644,
-     "net_cost": 471223.6500489983,
-     "trips": 0.0
+     "fill_rate": 0.6673580410681154,
+     "waste_rate": 0.0032740206149279453,
+     "net_cost": 500135.57082119083,
+     "trips": 0.0,
+     "avg_inventory": 627.7143398562581
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.7586776329871985,
+     "waste_rate": 0.004158446596409857,
+     "net_cost": 453533.04377541225,
+     "trips": 0.0,
+     "avg_inventory": 943.6974265994729
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7801012707894108,
-     "waste_rate": 0.002504924663148664,
-     "net_cost": 434772.948945737,
-     "trips": 0.0
+     "fill_rate": 0.7860252408196368,
+     "waste_rate": 0.007581438392561188,
+     "net_cost": 437033.1612386247,
+     "trips": 0.0,
+     "avg_inventory": 1077.1245714161341
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.849110338030622,
-     "waste_rate": 0.004388107163762036,
-     "net_cost": 407139.946029991,
-     "trips": 0.0
+     "fill_rate": 0.7776645173660357,
+     "waste_rate": 0.007041404992764915,
+     "net_cost": 441267.68565612007,
+     "trips": 0.0,
+     "avg_inventory": 1068.1293475538873
     },
     "B4_full_or": {
-     "fill_rate": 0.8488593902578311,
-     "waste_rate": 0.004389356421833574,
-     "net_cost": 407203.4389498541,
-     "trips": 0.0
+     "fill_rate": 0.7924603455643047,
+     "waste_rate": 0.005555100837141569,
+     "net_cost": 435736.4549850755,
+     "trips": 84.2,
+     "avg_inventory": 1070.3863661462506
     },
     "B5_oracle": {
-     "fill_rate": 0.9937046056828335,
-     "waste_rate": 8.52490230760292e-05,
-     "net_cost": 322396.2965823328,
-     "trips": 0.5
+     "fill_rate": 0.9823114047801444,
+     "waste_rate": 0.0001353844566025145,
+     "net_cost": 339689.9811950083,
+     "trips": 4.3,
+     "avg_inventory": 93.21997546826898
     }
    },
    "high_stockout": {
     "B0_sS_naive": {
-     "fill_rate": 0.6107131718911148,
-     "waste_rate": 0.001520284399211229,
-     "net_cost": 418386.4201852945,
-     "trips": 0.0
+     "fill_rate": 0.5782259535261616,
+     "waste_rate": 0.0027999791474225214,
+     "net_cost": 441986.27752292017,
+     "trips": 0.0,
+     "avg_inventory": 418.74677188045354
     },
     "B1_no_restore_indep": {
-     "fill_rate": 0.6749685071141187,
-     "waste_rate": 0.0013503295952731534,
-     "net_cost": 396205.68310396146,
-     "trips": 0.0
+     "fill_rate": 0.6367044364315834,
+     "waste_rate": 0.0027205276682399308,
+     "net_cost": 421457.93109541375,
+     "trips": 0.0,
+     "avg_inventory": 451.6825411516209
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.7280594245890115,
+     "waste_rate": 0.0034138560027906968,
+     "net_cost": 383330.1549240688,
+     "trips": 0.0,
+     "avg_inventory": 677.9663246663191
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7483476026651775,
-     "waste_rate": 0.0019531373352880506,
-     "net_cost": 366513.1387450559,
-     "trips": 0.0
+     "fill_rate": 0.7500328685277982,
+     "waste_rate": 0.005948245475065161,
+     "net_cost": 371151.21063963,
+     "trips": 0.0,
+     "avg_inventory": 742.2184316048581
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.8099657700034786,
-     "waste_rate": 0.003334786566135191,
-     "net_cost": 345787.81813380925,
-     "trips": 0.0
+     "fill_rate": 0.7309663794942189,
+     "waste_rate": 0.005142539807861276,
+     "net_cost": 377970.2196434657,
+     "trips": 0.0,
+     "avg_inventory": 670.2803799340536
     },
     "B4_full_or": {
-     "fill_rate": 0.8099657700034785,
-     "waste_rate": 0.003334786566135191,
-     "net_cost": 345787.81813380925,
-     "trips": 0.0
+     "fill_rate": 0.7468171803862536,
+     "waste_rate": 0.0037749515302848715,
+     "net_cost": 373276.81943612185,
+     "trips": 88.8,
+     "avg_inventory": 668.8695780263595
     },
     "B5_oracle": {
-     "fill_rate": 0.9919830377936647,
-     "waste_rate": 2.124353075666918e-05,
-     "net_cost": 264744.4387713434,
-     "trips": 0.0
+     "fill_rate": 0.9938696786724839,
+     "waste_rate": 3.855809379940524e-05,
+     "net_cost": 278098.6944501828,
+     "trips": 3.9,
+     "avg_inventory": 36.46634781206086
+    }
+   },
+   "local_surge_store0": {
+    "B0_sS_naive": {
+     "fill_rate": 0.5165501652147874,
+     "waste_rate": 0.0033777129058378532,
+     "net_cost": 535984.6259999053,
+     "trips": 0.0,
+     "avg_inventory": 392.063052343726
+    },
+    "B1_no_restore_indep": {
+     "fill_rate": 0.5645523690505478,
+     "waste_rate": 0.003345368526906743,
+     "net_cost": 516670.0631116244,
+     "trips": 0.0,
+     "avg_inventory": 421.07862248899727
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.6520792385005849,
+     "waste_rate": 0.004063257400359784,
+     "net_cost": 474939.26630980725,
+     "trips": 0.0,
+     "avg_inventory": 628.0118638181755
+    },
+    "B2_restore_indep": {
+     "fill_rate": 0.7163786607651788,
+     "waste_rate": 0.006420320113088802,
+     "net_cost": 442785.886783483,
+     "trips": 0.0,
+     "avg_inventory": 769.5010311761736
+    },
+    "B3_restore_joint_notransfer": {
+     "fill_rate": 0.7044066670074898,
+     "waste_rate": 0.005887537675709762,
+     "net_cost": 447544.8464660016,
+     "trips": 0.0,
+     "avg_inventory": 736.6454516220631
+    },
+    "B4_full_or": {
+     "fill_rate": 0.7240168753458824,
+     "waste_rate": 0.003548638426626604,
+     "net_cost": 440745.022279126,
+     "trips": 96.8,
+     "avg_inventory": 734.5374009584846
+    },
+    "B5_oracle": {
+     "fill_rate": 0.9236956502667955,
+     "waste_rate": 5.877167932644084e-06,
+     "net_cost": 335678.05242458044,
+     "trips": 3.6,
+     "avg_inventory": 88.6661741175079
+    }
+   },
+   "dc_cutoff_store1": {
+    "B0_sS_naive": {
+     "fill_rate": 0.42807271549946585,
+     "waste_rate": 0.002997891681728958,
+     "net_cost": 448401.5203797227,
+     "trips": 0.0,
+     "avg_inventory": 296.98516939168564
+    },
+    "B1_no_restore_indep": {
+     "fill_rate": 0.47089324728142923,
+     "waste_rate": 0.0027507559348566068,
+     "net_cost": 434761.18915656983,
+     "trips": 0.0,
+     "avg_inventory": 324.1731940554038
+    },
+    "B2_static_profile": {
+     "fill_rate": 0.528180935309009,
+     "waste_rate": 0.003643158647479826,
+     "net_cost": 412945.4743868224,
+     "trips": 0.0,
+     "avg_inventory": 477.3122098248958
+    },
+    "B2_restore_indep": {
+     "fill_rate": 0.5410337885262411,
+     "waste_rate": 0.007529930724102488,
+     "net_cost": 407360.19464949175,
+     "trips": 0.0,
+     "avg_inventory": 530.1073320371191
+    },
+    "B3_restore_joint_notransfer": {
+     "fill_rate": 0.5300522885682538,
+     "waste_rate": 0.0065623548513137385,
+     "net_cost": 410927.91189883626,
+     "trips": 0.0,
+     "avg_inventory": 481.6863957346497
+    },
+    "B4_full_or": {
+     "fill_rate": 0.6920955265592617,
+     "waste_rate": 0.011872506505531042,
+     "net_cost": 360149.9171211691,
+     "trips": 89.4,
+     "avg_inventory": 695.5798308254405
+    },
+    "B5_oracle": {
+     "fill_rate": 0.6727948563771226,
+     "waste_rate": 0.00013400311901909937,
+     "net_cost": 358962.5611352373,
+     "trips": 3.9,
+     "avg_inventory": 21.227114483878374
     }
    }
   },
   "paired": {
-   "B4_vs_B1_no_restore_indep": {
+   "B4_full_or_vs_B1_no_restore_indep": {
     "net_cost": {
-     "mean_diff": -54514.06774364086,
+     "mean_diff": -62187.955758992044,
      "ci95": [
-      -56179.80876103632,
-      -52848.326726245396
+      -65227.2466368237,
+      -59148.66488116039
      ],
      "bootstrap_ci95": [
-      -56188.59857755669,
-      -52883.07073533385
+      -65215.5042580277,
+      -59314.25446772435
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     },
     "fill_rate": {
-     "mean_diff": 0.1459107368059009,
+     "mean_diff": 0.14746243993311722,
      "ci95": [
-      0.1405467342204727,
-      0.15127473939132907
+      0.1367512066669062,
+      0.15817367319932824
      ],
      "bootstrap_ci95": [
-      0.14084848955356838,
-      0.15179618530803887
+      0.13741951618417161,
+      0.15818914032364695
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     },
     "waste_rate": {
-     "mean_diff": 0.0020526835150437785,
+     "mean_diff": 0.0028675469331824696,
      "ci95": [
-      0.0018831498846668827,
-      0.002222217145420674
+      0.0021611283497180284,
+      0.0035739655166469107
      ],
      "bootstrap_ci95": [
-      0.0018932141153307075,
-      0.0022352844182869924
+      0.0021533926677257493,
+      0.003577451006164154
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     }
    },
-   "B4_vs_B2_restore_indep": {
+   "B4_full_or_vs_B2_restore_indep": {
     "net_cost": {
-     "mean_diff": -24261.830489456894,
+     "mean_diff": -11119.689030836114,
      "ci95": [
-      -25382.94798202209,
-      -23140.712996891696
+      -15754.964098350483,
+      -6484.413963321746
      ],
      "bootstrap_ci95": [
-      -25393.224101774347,
-      -23181.576533319087
+      -15807.882877284857,
+      -6650.418825092867
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     },
     "fill_rate": {
-     "mean_diff": 0.07448984951109044,
+     "mean_diff": 0.03781435998007014,
      "ci95": [
-      0.0681374484955732,
-      0.08084225052660769
+      0.02341278487612629,
+      0.052215935084013995
      ],
      "bootstrap_ci95": [
-      0.06852611739386621,
-      0.08142061100622902
+      0.024029664700389395,
+      0.05256508035753083
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     },
     "waste_rate": {
-     "mean_diff": 0.00141107768635925,
+     "mean_diff": -0.00044000875630935697,
      "ci95": [
-      0.0012916244468285192,
-      0.0015305309258899808
+      -0.0011551966397224686,
+      0.0002751791271037546
      ],
      "bootstrap_ci95": [
-      0.0012962177408417114,
-      0.0015337980862659523
+      -0.001123899239951399,
+      0.0002583459326358335
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     }
    },
-   "B4_vs_B3_restore_joint_notransfer": {
+   "B4_full_or_vs_B3_restore_joint_notransfer": {
     "net_cost": {
-     "mean_diff": 1.6289598532641927,
+     "mean_diff": -10899.834701781041,
      "ci95": [
-      -17.422322184136533,
-      20.680241890664917
+      -14232.12271130535,
+      -7567.546692256733
      ],
      "bootstrap_ci95": [
-      -17.153811629908496,
-      21.04932882718031
+      -14399.728653166025,
+      -7723.192799463311
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     },
     "fill_rate": {
-     "mean_diff": -2.6493138201971743e-05,
+     "mean_diff": 0.03443403211994695,
      "ci95": [
-      -8.990470799064828e-05,
-      3.691843158670479e-05
+      0.023786133509538107,
+      0.045081930730355796
      ],
      "bootstrap_ci95": [
-      -9.214739006169393e-05,
-      3.331735711807497e-05
+      0.024028900222122427,
+      0.04548172180066291
      ],
-     "n": 60,
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     },
     "waste_rate": {
-     "mean_diff": 1.4493084157275375e-07,
+     "mean_diff": -0.0009592562759817968,
      "ci95": [
-      -1.3951180998864842e-07,
-      4.293734931341559e-07
+      -0.001542629401404651,
+      -0.0003758831505589425
      ],
      "bootstrap_ci95": [
-      -1.1193143831620603e-07,
-      4.4292056661707477e-07
+      -0.0014944034648060511,
+      -0.00034161393571693666
      ],
-     "n": 60,
+     "n": 80,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    }
+   },
+   "B2_restore_indep_vs_B2_static_profile": {
+    "net_cost": {
+     "mean_diff": -14054.820205919308,
+     "ci95": [
+      -15781.451390914943,
+      -12328.189020923674
+     ],
+     "bootstrap_ci95": [
+      -15941.194707486326,
+      -12399.54461679555
+     ],
+     "n": 80,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "fill_rate": {
+     "mean_diff": 0.02500234332942251,
+     "ci95": [
+      0.021404609963165396,
+      0.028600076695679624
+     ],
+     "bootstrap_ci95": [
+      0.02150629242469892,
+      0.029008977746296846
+     ],
+     "n": 80,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "waste_rate": {
+     "mean_diff": 0.0026168577895874907,
+     "ci95": [
+      0.002329660397222854,
+      0.0029040551819521274
+     ],
+     "bootstrap_ci95": [
+      0.0023270851062102854,
+      0.0029033611360693287
+     ],
+     "n": 80,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    }
+   },
+   "B2_static_profile_vs_B1_no_restore_indep": {
+    "net_cost": {
+     "mean_diff": -37013.44652223662,
+     "ci95": [
+      -38763.91171131124,
+      -35262.981333162
+     ],
+     "bootstrap_ci95": [
+      -38821.183670213344,
+      -35285.029850430066
+     ],
+     "n": 80,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "fill_rate": {
+     "mean_diff": 0.08464573662362458,
+     "ci95": [
+      0.08209456929763231,
+      0.08719690394961685
+     ],
+     "bootstrap_ci95": [
+      0.08198762184670016,
+      0.0870626988855393
+     ],
+     "n": 80,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "waste_rate": {
+     "mean_diff": 0.0006906978999043357,
+     "ci95": [
+      0.0006173090918357618,
+      0.0007640867079729097
+     ],
+     "bootstrap_ci95": [
+      0.0006155213688362269,
+      0.0007647591896248578
+     ],
+     "n": 80,
      "note": "seed/scenario paired CI; does not represent business variance across periods"
     }
    }
   },
-  "solve_time_mean": 1.1692684819632106,
-  "lp_fallbacks": 1
+  "transfer_value_split": {
+   "balanced": {
+    "net_cost": {
+     "mean_diff": -4936.809774950953,
+     "ci95": [
+      -5143.290947059251,
+      -4730.3286028426555
+     ],
+     "bootstrap_ci95": [
+      -5149.287988064853,
+      -4734.966930004073
+     ],
+     "n": 60,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "fill_rate": {
+     "mean_diff": 0.015636468438362524,
+     "ci95": [
+      0.015182430456372818,
+      0.01609050642035223
+     ],
+     "bootstrap_ci95": [
+      0.015186395593196003,
+      0.016106597119141575
+     ],
+     "n": 60,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "trips": {
+     "mean_diff": 88.06666666666666,
+     "ci95": [
+      85.58137872546968,
+      90.55195460786365
+     ],
+     "bootstrap_ci95": [
+      85.5325,
+      90.48333333333333
+     ],
+     "n": 60,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    }
+   },
+   "imbalance": {
+    "net_cost": {
+     "mean_diff": -28788.909482271305,
+     "ci95": [
+      -38688.89097168219,
+      -18888.927992860423
+     ],
+     "bootstrap_ci95": [
+      -38120.824337185346,
+      -19596.52437332802
+     ],
+     "n": 20,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "fill_rate": {
+     "mean_diff": 0.09082672316470024,
+     "ci95": [
+      0.05878908070942283,
+      0.12286436561997766
+     ],
+     "bootstrap_ci95": [
+      0.061662458577917044,
+      0.12036666416782842
+     ],
+     "n": 20,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    },
+    "trips": {
+     "mean_diff": 93.1,
+     "ci95": [
+      90.53302611089079,
+      95.6669738891092
+     ],
+     "bootstrap_ci95": [
+      90.7,
+      95.7
+     ],
+     "n": 20,
+     "note": "seed/scenario paired CI; does not represent business variance across periods"
+    }
+   }
+  },
+  "solve_time_mean": 1.445997795537114,
+  "lp_fallbacks": 0
  },
  "sensitivity": {
   "penalty_mult": {
    "1.6": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 260350.55155273512,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 269796.5531773653,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.5915237743993381,
-     "waste_rate": 0.006431234806155685,
-     "net_cost": 251769.59276712788,
+     "fill_rate": 0.5374316021586166,
+     "waste_rate": 0.009919884528635165,
+     "net_cost": 263170.4503991263,
      "trips": 0.0
     }
    },
    "3.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7823929892228362,
+     "waste_rate": 0.005994140269216185,
+     "net_cost": 329950.2488848862,
+     "trips": 88.0
     }
    },
    "5.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 413737.65209371573,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 412555.20826159156,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 374988.4142644382,
-     "trips": 0.0
+     "fill_rate": 0.7871468756697841,
+     "waste_rate": 0.005967288140493197,
+     "net_cost": 412578.0449916385,
+     "trips": 134.66666666666666
     }
    }
   },
   "transfer_mult": {
    "0.5": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439656,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7833066584503244,
+     "waste_rate": 0.0062360676207279505,
+     "net_cost": 328898.4118147861,
+     "trips": 94.66666666666667
     }
    },
    "1.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7823929892228362,
+     "waste_rate": 0.005994140269216185,
+     "net_cost": 329950.2488848862,
+     "trips": 88.0
     }
    },
    "2.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7789205445430295,
+     "waste_rate": 0.0064486654707323265,
+     "net_cost": 332111.5141571199,
+     "trips": 61.333333333333336
     }
    }
   },
   "shelf_scale": {
    "0.6": {
     "B2_restore_indep": {
-     "fill_rate": 0.7830840144955165,
-     "waste_rate": 0.009347336548914982,
-     "net_cost": 324900.7354954571,
+     "fill_rate": 0.783699632163405,
+     "waste_rate": 0.02098265334593349,
+     "net_cost": 331759.3961766281,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8390265749496629,
-     "waste_rate": 0.014114659772067578,
-     "net_cost": 308747.3122528776,
-     "trips": 0.0
+     "fill_rate": 0.7812276762720568,
+     "waste_rate": 0.014542841113981629,
+     "net_cost": 332613.03526324074,
+     "trips": 84.66666666666667
     }
    },
    "1.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7823929892228362,
+     "waste_rate": 0.005994140269216185,
+     "net_cost": 329950.2488848862,
+     "trips": 88.0
     }
    },
    "1.6": {
     "B2_restore_indep": {
-     "fill_rate": 0.7834473825165009,
-     "waste_rate": 6.496031846660773e-05,
-     "net_cost": 322762.22556312906,
+     "fill_rate": 0.7851726744572489,
+     "waste_rate": 0.00023318963046419338,
+     "net_cost": 325600.97211499844,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8393245634304899,
-     "waste_rate": 0.00011670707025785733,
-     "net_cost": 305420.6899267573,
-     "trips": 0.0
+     "fill_rate": 0.7835253710041822,
+     "waste_rate": 5.9548912616266195e-05,
+     "net_cost": 327891.5956623081,
+     "trips": 87.33333333333333
     }
    }
   },
   "min_shipment": {
    "10": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.25958969025,
-     "trips": 0.0
+     "fill_rate": 0.7819467607338142,
+     "waste_rate": 0.006533322825007828,
+     "net_cost": 330013.29219526594,
+     "trips": 86.33333333333333
     }
    },
    "20": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7823929892228362,
+     "waste_rate": 0.005994140269216185,
+     "net_cost": 329950.2488848862,
+     "trips": 88.0
     }
    },
    "40": {
     "B2_restore_indep": {
-     "fill_rate": 0.7832740455361306,
-     "waste_rate": 0.0029055885124405537,
-     "net_cost": 323509.9458931389,
+     "fill_rate": 0.7843912751100491,
+     "waste_rate": 0.010046371848499916,
+     "net_cost": 328579.528800282,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.8391493556693125,
-     "waste_rate": 0.004847279289439657,
-     "net_cost": 306696.2595896902,
-     "trips": 0.0
+     "fill_rate": 0.7798623057155672,
+     "waste_rate": 0.005777729376616008,
+     "net_cost": 331913.7086060396,
+     "trips": 85.66666666666667
     }
    }
   }
  },
- "runtime_sec": 3083.4447479248047
+ "runtime_sec": 4821.997228384018
 }

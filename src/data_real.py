@@ -1,13 +1,16 @@
 """Real data base: FreshRetailNet-50K (Dingdong-Inc, CC BY 4.0).
-Extract city_id=0, stores [18,235,263], 40 SKUs common to all 3 stores with
-full 90-day attendance, core window hours [6:22] only (night stock status is
-unreliable: stock_hour6_22_cnt=0 days still show night status=1).
+Extract city_id=0, stores [18,235,263], 40 SKUs common to all 3 stores,
+core window hours [6:22] only (night stock status is unreliable:
+stock_hour6_22_cnt=0 days still show night status=1).
+SKU selection and ABC classes use the TRAIN period only (first TRAIN_DAYS
+dates): scoring a SKU on full-period sales/stockout would leak the
+selection/test period into the sample definition.
 hours_sale is publisher-scaled; multiplied by unit_scale=10 -> business units.
 Download: https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K
 """
 import os, hashlib
 import numpy as np
-from .config import CITY_ID, STORE_IDS, N_SKU, UNIT_SCALE, CORE
+from .config import CITY_ID, STORE_IDS, N_SKU, UNIT_SCALE, CORE, TRAIN_DAYS
 
 HF_URL = "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/resolve/main/data/train.parquet"
 
@@ -19,17 +22,34 @@ def download(dest):
     h = hashlib.sha256(open(dest,'rb').read()).hexdigest()
     return h
 
-def select_skus(sub, n=N_SKU):
-    """Common full-attendance SKUs ranked by 0.7*sales pct + 0.3*stockout pct."""
-    g = sub.groupby(['store_id','product_id']).size().unstack(0)
-    common = g.dropna(); common = common[(common==90).all(axis=1)]
-    cs = sub[sub.product_id.isin(common.index)]
+def select_skus(sub, n=N_SKU, train_days=TRAIN_DAYS):
+    """Common SKUs ranked by 0.7*sales pct + 0.3*stockout pct, computed on
+    the first `train_days` dates only (no selection/test leakage)."""
+    dates = sorted(sub.dt.unique().tolist())
+    tr = sub[sub.dt.isin(dates[:train_days])]
+    g = tr.groupby(['store_id','product_id']).size().unstack(0)
+    common = g.dropna(); common = common[(common==train_days).all(axis=1)]
+    cs = tr[tr.product_id.isin(common.index)]
     agg = cs.groupby('product_id').agg(sales=('sale_amount','mean'),
+            sales_total=('sale_amount','sum'),
             so=('stock_hour6_22_cnt','mean'), cat=('first_category_id','first'),
             cat2=('second_category_id','first'))
     agg['score'] = 0.7*agg.sales.rank(pct=True) + 0.3*agg.so.rank(pct=True)
     chosen = agg.sort_values('score', ascending=False).head(n)
     return chosen, len(common)
+
+def abc_pareto(chosen, a_share=0.70, b_share=0.90):
+    """ABC by train-period sales Pareto: A = smallest set of SKUs covering
+    >=a_share of train sales, B = next SKUs until >=b_share, C = rest.
+    Returns {product_id: (abc, train_sales_share)}."""
+    tot = chosen['sales_total'].sort_values(ascending=False)
+    share = tot/tot.sum(); cum = share.cumsum()
+    out = {}
+    for pid in tot.index:
+        prev = cum[pid]-share[pid]
+        abc = 'A' if prev < a_share else ('B' if prev < b_share else 'C')
+        out[pid] = (abc, float(share[pid]))
+    return out
 
 def extract(parquet_path):
     import pyarrow.dataset as ds, pyarrow.compute as pc
@@ -37,11 +57,12 @@ def extract(parquet_path):
     filt = (pc.field('city_id')==CITY_ID) & pc.field('store_id').isin(STORE_IDS)
     sub = d.to_table(filter=filt).to_pandas()
     chosen, n_common = select_skus(sub)
+    abc = abc_pareto(chosen)
     sku_ids = sorted(chosen.index.tolist())
     sub = sub[sub.product_id.isin(sku_ids)].sort_values(['store_id','product_id','dt'])
     dates = sorted(sub.dt.unique().tolist())
     assert len(dates) == 90
-    S, D = N_FDC if False else 3*N_SKU, 90
+    S, D = 3*N_SKU, 90
     obs = np.zeros((S,D,16)); status = np.zeros((S,D,16),dtype=np.int8)
     cov = {k: np.zeros((S,D)) for k in ['discount','holiday','activity','precpt','temp','humidity','wind']}
     sku_meta = []
@@ -60,7 +81,8 @@ def extract(parquet_path):
                 r = chosen.loc[pid]
                 sku_meta.append(dict(sku=ki, product_id=int(pid), first_category_id=int(r['cat']),
                     second_category_id=int(r['cat2']), mean_daily_sales_scaled=float(r['sales']),
-                    mean_stockout_hours=float(r['so'])))
+                    mean_stockout_hours=float(r['so']),
+                    abc=abc[pid][0], train_sales_share=abc[pid][1]))
     # assumed cost/shelf by category (stated assumption, semi-physical layer)
     rng = np.random.default_rng(7)
     for m in sku_meta:
@@ -68,7 +90,6 @@ def extract(parquet_path):
         m['shelf_days'] = int(1 + (c*7) % 5)          # 1..5 days assumed
         m['cost'] = float(3 + (c*13) % 17 + rng.uniform(0,2))
         m['price'] = float(m['cost']*rng.uniform(1.5,2.1))
-        m['abc'] = 'A' if m['sku']%5 in (0,1) else ('B' if m['sku']%5 in (2,3) else 'C')
     night=np.stack(sub.hours_sale.values)
     night_share=float(np.concatenate([night[:,:6],night[:,22:]],1).sum()/max(night.sum(),1e-9))
     return dict(night_sales_share=night_share, observed=obs.astype(np.float32), stockout=status.astype(bool),

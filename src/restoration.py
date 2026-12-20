@@ -1,16 +1,23 @@
 """Censored-demand restoration on real FreshRetailNet-50K core window.
 Ladder: naive / discard-censored / hour-share profile / Tobit-EM (NB) /
-IPW censored-aware / oracle (masking only, trained on unmasked truth).
+IPW censored-aware. The masking experiment additionally reports an
+in_sample_model_upper_bound (refit on unmasked masking truth; NOT a
+deployable method and NOT an oracle in the decision sense).
 Real latent demand is unknown, so real-data evaluation is indirect
 (restored uplift, bias proxies); ground-truth evaluation is the masking
-experiment on zero-stockout days with artificial afternoon censoring.
+experiment on zero-stockout days with artificial censoring, restricted to
+the selection window [TRAIN_DAYS, SELECT_END) so that automatic method
+selection never touches the backtest test period.
 Selection bias note: zero-stockout days skew to lower demand / higher stock.
 """
 import numpy as np
 from scipy.stats import nbinom
 from sklearn.ensemble import HistGradientBoostingRegressor, HistGradientBoostingClassifier
 from .features import build_features
-from .config import TRAIN_DAYS
+from .config import TRAIN_DAYS, SELECT_END
+
+UPPER_BOUND = 'in_sample_model_upper_bound'
+CANDIDATES = ['hourshare', 'discard', 'tobit_em_nb', 'ipw']
 
 def nb_cond_expectation(mu, c, k):
     mu=np.maximum(np.asarray(mu,float),1e-6); c=np.asarray(c,float)
@@ -27,6 +34,32 @@ def wape(y,p):
 def bias_pct(y,p):
     y=np.asarray(y,float);p=np.asarray(p,float);return float((p-y).sum()/max(y.sum(),1e-9)*100)
 
+def fit_nb_dispersion(obs, so, train_days=TRAIN_DAYS):
+    """Moment estimator of NB dispersion k (Var = mu + mu^2/k) on uncensored
+    train hours, with mu = per series x hour uncensored train mean.
+    k = sum(mu^2) / sum((y-mu)^2 - mu), clipped to [0.5, 20]."""
+    o = obs[:, :train_days].astype(float); s = so[:, :train_days]
+    masked = np.where(s, np.nan, o)
+    with np.errstate(all='ignore'):
+        mu_sh = np.nanmean(masked, axis=1)                    # S x H
+        hour_mu = np.nanmean(masked, axis=(0, 1))             # H
+    mu_sh = np.where(np.isfinite(mu_sh), mu_sh, hour_mu[None, :])
+    mu = np.broadcast_to(mu_sh[:, None, :], o.shape)
+    m = ~s
+    num = float(np.sum(mu[m] ** 2))
+    den = float(np.sum((o[m] - mu[m]) ** 2 - mu[m]))
+    if den <= 0:
+        return 20.0
+    return float(np.clip(num / den, 0.5, 20.0))
+
+def select_restoration_method(masking):
+    """Automatic selection by masking score = afternoon WAPE + |BiasPct|/100
+    over deployable candidates only (naive and the in-sample upper bound are
+    excluded). Returns (method, {method: score})."""
+    scores = {m: masking[m]['afternoon_wape'] + abs(masking[m]['afternoon_bias_pct']) / 100.0
+              for m in CANDIDATES if m in masking}
+    return min(scores, key=scores.get), scores
+
 def _fit(X,y,mask,seed=0,weights=None,**kw):
     m=HistGradientBoostingRegressor(loss='poisson',max_iter=kw.get('max_iter',250),
         learning_rate=kw.get('learning_rate',0.06),categorical_features=[0,1,2,3],
@@ -38,7 +71,9 @@ def _fit(X,y,mask,seed=0,weights=None,**kw):
 def hour_profile(obs, so, train_days=TRAIN_DAYS):
     """Share of core-day sales by hour from uncensored train hours."""
     o=obs[:,:train_days].copy(); o[so[:,:train_days]]=np.nan
-    prof=np.nanmean(o,axis=(0,1)); prof=np.maximum(prof,1e-4)
+    with np.errstate(all='ignore'):
+        prof=np.nanmean(o,axis=(0,1))
+    prof=np.maximum(np.where(np.isfinite(prof),prof,1e-4),1e-4)
     return prof/prof.sum()
 
 def hourshare_restore_day(day_obs, day_so, prof):
@@ -55,11 +90,18 @@ def hourshare_restore_day(day_obs, day_so, prof):
     return out
 
 class Restorer:
-    """Fit on days < train_days only (time isolation)."""
-    def __init__(self, k=3.0): self.k=k
+    """Fit on days < train_days only (time isolation).
+    k=None (default): NB dispersion fitted from uncensored train hours via
+    fit_nb_dispersion; pass a float to override."""
+    def __init__(self, k=None): self.k=k
     def fit(self, data, train_days=TRAIN_DAYS):
         obs=data['observed'].astype(float); so=data['stockout']
         S,D,H=obs.shape
+        if self.k is None:
+            self.k=fit_nb_dispersion(obs,so,train_days)
+            self.k_source='moment fit on uncensored train hours (series x hour mu)'
+        else:
+            self.k_source='fixed override'
         X,_=build_features(data,obs)
         y=obs.reshape(-1); sof=so.reshape(-1)
         t=np.tile(np.repeat(np.arange(D),H),(S,1)).reshape(-1)
@@ -95,12 +137,14 @@ class Restorer:
             r=np.where(sof,nb_cond_expectation(mu,y,self.k),y)
         return r.reshape(S,D,H).astype(np.float32)
 
-def masking_experiment(data, restorer, cut_hour_idx=8, seed=0):
-    """Zero-stockout days in eval period: censor from core hour idx 8 (14:00).
-    Truth = real sales. Methods use pre-period fits only; oracle refits on
-    unmasked eval truth (upper bound, labelled as such)."""
+def masking_experiment(data, restorer, cut_hour_idx=8, seed=0,
+                       eval_start=TRAIN_DAYS, eval_end=SELECT_END):
+    """Zero-stockout days in the selection window [eval_start, eval_end):
+    censor from core hour idx 8 (14:00). Truth = real sales. Deployable
+    methods use pre-period fits only; in_sample_model_upper_bound refits on
+    unmasked masking truth (upper bound only, never selected downstream)."""
     obs=data['observed'].astype(float); so=data['stockout']; S,D,H=obs.shape
-    eval_days=np.arange(TRAIN_DAYS,D)
+    eval_days=np.arange(eval_start,eval_end)
     zero_days=[(i,d) for i in range(S) for d in eval_days if not so[i,d].any()]
     rng=np.random.default_rng(seed)
     if len(zero_days)>4000:
@@ -110,21 +154,18 @@ def masking_experiment(data, restorer, cut_hour_idx=8, seed=0):
         truth.append(obs[i,d]); m=obs[i,d].copy(); m[cut_hour_idx:]=0; masked.append(m)
         s=np.zeros(H,bool); s[cut_hour_idx:]=True; mso.append(s)
     truth=np.array(truth); masked=np.array(masked); mso=np.array(mso)
-    # mu predictions for these rows from restorer models
-    X=restorer._X.reshape(S,D,H,-1)
     mus={'discard':restorer._mu_disc.reshape(S,D,H),'tobit_em_nb':restorer._mu_em.reshape(S,D,H),
          'ipw':restorer._mu_ipw.reshape(S,D,H)}
     mu_sel={k:np.array([v[i,d] for i,d in zero_days]) for k,v in mus.items()}
-    # oracle: fit on train + unmasked eval truth rows (upper bound only)
+    # in-sample upper bound: fit on train + unmasked masking truth rows
     y=obs.reshape(-1); sof=so.reshape(-1)
     t=np.tile(np.repeat(np.arange(D),H),(S,1)).reshape(-1)
-    oracle_mask=(t<TRAIN_DAYS)&~sof
-    # add zero-stockout eval rows as truth
+    ub_mask=(t<TRAIN_DAYS)&~sof
     flat_idx=np.array([ (i*D+d)*H+h for i,d in zero_days for h in range(H)])
-    oracle_mask[flat_idx]=True
-    m_or=_fit(restorer._X,y,oracle_mask,9)
-    mu_or=np.maximum(m_or.predict(restorer._X),0.01).reshape(S,D,H)
-    mu_sel['oracle']=np.array([mu_or[i,d] for i,d in zero_days])
+    ub_mask[flat_idx]=True
+    m_ub=_fit(restorer._X,y,ub_mask,9)
+    mu_ub=np.maximum(m_ub.predict(restorer._X),0.01).reshape(S,D,H)
+    mu_sel[UPPER_BOUND]=np.array([mu_ub[i,d] for i,d in zero_days])
     prof=restorer.prof
     preds={'naive_masked':masked,
            'hourshare':np.stack([hourshare_restore_day(masked[j],mso[j],prof) for j in range(len(masked))])}
@@ -137,15 +178,19 @@ def masking_experiment(data, restorer, cut_hour_idx=8, seed=0):
                        afternoon_bias_pct=bias_pct(truth[:,aft],p[:,aft]),
                        day_total_bias_pct=bias_pct(truth.sum(1),p.sum(1)))
     out['_meta']=dict(n_zero_stockout_days=int(len(zero_days)),cut_core_hour_idx=cut_hour_idx,
-                      note='zero-stockout days are a selected subset (lower demand/higher stock); oracle is an upper bound')
+                      eval_window=[int(eval_start),int(eval_end)],
+                      note='zero-stockout days are a selected subset (lower demand/higher stock); '
+                           'in_sample_model_upper_bound refits on unmasked masking truth and is not deployable')
     return out
 
-def masking_patterns(data, restorer, seed=0):
-    """Multiple censoring patterns + stratification (selection-bias control).
-    Patterns: afternoon cut idx8, morning-peak cut idx2, random start.
-    Stratified afternoon results by weekend and sales tercile."""
+def masking_patterns(data, restorer, seed=0,
+                     eval_start=TRAIN_DAYS, eval_end=SELECT_END):
+    """Multiple censoring patterns + stratification (selection-bias control)
+    on the selection window. Patterns: afternoon cut idx8, morning-peak
+    cut idx2, random start. Stratified afternoon results by weekend and
+    sales tercile."""
     obs=data['observed'].astype(float); so=data['stockout']; S,D,H=obs.shape
-    zero=[(i,d) for i in range(S) for d in range(TRAIN_DAYS,D) if not so[i,d].any()]
+    zero=[(i,d) for i in range(S) for d in range(eval_start,eval_end) if not so[i,d].any()]
     rng=np.random.default_rng(seed)
     mus={'discard':restorer._mu_disc.reshape(S,D,H),'tobit_em_nb':restorer._mu_em.reshape(S,D,H),
          'ipw':restorer._mu_ipw.reshape(S,D,H)}
@@ -177,4 +222,5 @@ def masking_patterns(data, restorer, seed=0):
             censored_bias_pct=bias_pct(truth[mask][mso[mask]],p[mask][mso[mask]]))
             for name,p in preds.items()}
     return dict(patterns=patterns,strata_afternoon=strata,n_zero_stockout_days=len(zero),
+        eval_window=[int(eval_start),int(eval_end)],
         note='zero-stockout days skew to lower demand/higher stock; stratified + multi-pattern to bound selection bias')

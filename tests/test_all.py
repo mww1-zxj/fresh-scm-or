@@ -1,10 +1,12 @@
 import numpy as np, unittest, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src.config import CFG, UNIT_SCALE, LANES, MIN_SHIPMENT
-from src.restoration import nb_cond_expectation, hourshare_restore_day, wape, bias_pct
+from src.config import CFG, UNIT_SCALE, LANES, MIN_SHIPMENT, AGE_BUCKETS, SAFETY_Z
+from src.restoration import (nb_cond_expectation, hourshare_restore_day, wape, bias_pct,
+    fit_nb_dispersion, select_restoration_method, UPPER_BOUND)
+from src.data_real import abc_pareto
 from src.simulator import Simulator
 from src.or_model import ORModel
-from src.backtest import epoch_series, SCENARIOS, STRATEGIES
+from src.backtest import epoch_series, SCENARIOS, STRATEGIES, planning_demand, IMBALANCE
 
 META=[dict(sku=i,product_id=i,first_category_id=i%10,shelf_days=1+i%5,
            cost=5.+i%7,price=12.+i%9,abc='A') for i in range(40)]
@@ -68,7 +70,7 @@ class TestSimulator(unittest.TestCase):
         self.sim.step(np.full(120,10.),np.zeros(120),{})
         f=self.sim.finalize(); self.assertTrue(0<=f['fill_rate']<=1)
     def test_age_profile_shape(self):
-        self.assertEqual(self.sim.age_profile().shape,(120,7))
+        self.assertEqual(self.sim.age_profile().shape,(120,AGE_BUCKETS))
     def test_conservation(self):
         sim=Simulator(META).reset(np.full(120,20.),np.random.default_rng(0))
         init=sim.inv.sum(); r=sim.step(np.full(120,5.),np.zeros(120),{})
@@ -111,10 +113,83 @@ class TestBacktestUnits(unittest.TestCase):
         self.assertEqual(epoch_series(np.zeros((120,90,16))).shape,(120,360))
     def test_epoch_series_sums(self):
         x=np.ones((2,1,16)); self.assertEqual(epoch_series(x).sum(),32)
-    def test_scenarios_six(self): self.assertEqual(len(SCENARIOS),6)
-    def test_strategies_six(self): self.assertEqual(len(STRATEGIES),6)
+    def test_scenarios_eight(self):
+        self.assertEqual(len(SCENARIOS),8)
+        for s in IMBALANCE: self.assertIn(s,SCENARIOS)
+    def test_strategies_seven_with_static_control(self):
+        self.assertEqual(len(STRATEGIES),7)
+        self.assertIn('B2_static_profile',STRATEGIES)
     def test_ablation_order(self):
         self.assertTrue(STRATEGIES[0].startswith('B0')); self.assertTrue(STRATEGIES[-1].startswith('B5'))
+
+class TestRestorationSelection(unittest.TestCase):
+    def test_k_fitted_from_uncensored(self):
+        rng=np.random.default_rng(0)
+        # NB with true k=2, mu varying by series-hour
+        mu=rng.uniform(0.5,4,(120,1,16))*np.ones((1,60,1))
+        y=rng.poisson(rng.gamma(2.0,mu/2.0)).astype(float)
+        so=np.zeros_like(y,bool)
+        k=fit_nb_dispersion(y,so,train_days=60)
+        self.assertTrue(1.0<k<4.5,k)
+    def test_auto_select_excludes_upper_bound_and_naive(self):
+        masking={'naive_masked':dict(afternoon_wape=0.1,afternoon_bias_pct=0.),
+                 'hourshare':dict(afternoon_wape=0.81,afternoon_bias_pct=1.5),
+                 'discard':dict(afternoon_wape=0.84,afternoon_bias_pct=2.4),
+                 'tobit_em_nb':dict(afternoon_wape=0.85,afternoon_bias_pct=6.3),
+                 'ipw':dict(afternoon_wape=0.84,afternoon_bias_pct=1.9),
+                 UPPER_BOUND:dict(afternoon_wape=0.70,afternoon_bias_pct=1.0)}
+        method,scores=select_restoration_method(masking)
+        self.assertEqual(method,'hourshare')
+        self.assertNotIn(UPPER_BOUND,scores); self.assertNotIn('naive_masked',scores)
+    def test_abc_pareto_by_sales(self):
+        import pandas as pd
+        chosen=pd.DataFrame({'sales_total':[70.,15.,10.,5.]},index=[1,2,3,4])
+        abc=abc_pareto(chosen)
+        self.assertEqual(abc[1][0],'A'); self.assertEqual(abc[2][0],'B'); self.assertEqual(abc[4][0],'C')
+        self.assertAlmostEqual(abc[1][1],0.7)
+
+class TestORPendingAndCaps(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls): cls.m=ORModel(META,horizon=4,allow_transfer=True)
+    def test_age_buckets_unified(self):
+        self.assertEqual(self.m.B,AGE_BUCKETS); self.assertEqual(AGE_BUCKETS,7)
+    def test_pending_t1_not_available_epoch0(self):
+        # demand only at epoch0, no stock: pending arriving epoch1 cannot
+        # cover it (objective carries shortage), pending_t0 can.
+        sim=Simulator(META).reset(np.zeros(120),np.random.default_rng(0))
+        dem=np.zeros((4,120)); dem[0]=10.
+        _,_,fun_t0=self.m.solve(dem,sim.age_profile(),np.full(120,10.),np.zeros(120))
+        _,_,fun_t1=self.m.solve(dem,sim.age_profile(),np.zeros(120),np.full(120,10.))
+        self.assertGreater(fun_t1,fun_t0+1000)
+    def test_pending_t1_covers_epoch1(self):
+        sim=Simulator(META).reset(np.zeros(120),np.random.default_rng(0))
+        dem=np.zeros((4,120)); dem[1]=10.
+        order,_,_=self.m.solve(dem,sim.age_profile(),np.zeros(120),np.full(120,10.))
+        self.assertLess(order.sum(),1)
+    def test_dc_cap_by_store_zero(self):
+        sim=Simulator(META).reset(np.zeros(120),np.random.default_rng(0))
+        order,_,_=self.m.solve(np.full((4,120),8.),sim.age_profile(),sim.pending,
+                               dc_cap_by_store=[np.inf,0.0,np.inf])
+        self.assertLess(order[40:80].sum(),1e-6)
+        self.assertGreater(order[:40].sum()+order[80:].sum(),0)
+    def test_lead2_model_builds_and_solves(self):
+        m=ORModel(META,horizon=4,allow_transfer=True,lead_epochs=2)
+        sim=Simulator(META).reset(np.full(120,20.),np.random.default_rng(0))
+        order,_,fun=m.solve(np.full((4,120),8.),sim.age_profile(),sim.pending,sim.pending2)
+        self.assertTrue(np.isfinite(fun)); self.assertTrue((order>=-1e-6).all())
+
+class TestPlanningBuffer(unittest.TestCase):
+    def test_buffer_is_sqrt_cumulative_not_linear(self):
+        mu=np.zeros((4,3)); sigma=np.full((4,3),2.0)
+        dem=planning_demand(mu,sigma)
+        total=dem.sum(0)
+        # cumulative buffer z*sqrt(4*sigma^2)=z*2*sigma, not 4*z*sigma
+        np.testing.assert_allclose(total,SAFETY_Z*2*2.0)
+        self.assertLess(total[0],4*SAFETY_Z*2.0)
+    def test_buffer_increments_decreasing(self):
+        dem=planning_demand(np.zeros((4,1)),np.ones((4,1)))
+        self.assertTrue(np.all(np.diff(dem[:,0])<0))
+
 
 # generated boundary tests
 for _i,_dem in enumerate([0.,1.,5.,20.,100.]):

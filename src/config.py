@@ -14,3 +14,6 @@ DC_CAP_PER_EPOCH = 1500
 HOLDING_RATE = 0.004; WASTE_DISPOSAL = 0.3; SHORTAGE_PENALTY_MULT = 3.0  # incl. customer-loss; sensitivity grid varies it
 TERMINAL_CREDIT = 0.7
 TRAIN_DAYS = 60; SELECT_END = 75; N_DAYS = 90
+AGE_BUCKETS = 7  # remaining-epoch buckets r=1..6 + long; single source of truth
+                 # shared by Simulator.age_profile, ORModel.B and the docs
+SAFETY_Z = 0.8   # planning-quantile z for the cumulative (sqrt) safety buffer
