@@ -11,7 +11,7 @@ transfers are decided per age bucket, trans_in_b / trans_out_b):
   lower: e_cum_j + sales + waste + trans_out_{b<=j+1}
            >= a_cum_{j+1} + trans_in_{b<=j+1}
               (+ arrivals whose end bucket is <= j)
-  upper: e_cum_j - trans_in_{1<=b<=j+1}
+  upper: e_cum_j + trans_out_{1<=b<=j+1} - trans_in_{1<=b<=j+1}
            <= a_{1..j+1} (+ arrivals whose end bucket is in [0, j])
 The lower bound alone (the previous formulation) let r=1 stock that
 should expire at epoch end persist in the r=1 bucket and satisfy next
@@ -20,10 +20,10 @@ epoch's demand, so the optimiser ordered 0 in the minimal case
 The upper bound is the aging identity: end stock aged <=j+1 can only
 come from start buckets 1..j+1 (start r=1 stock is sold, transferred
 out, or wasted -- never carried), plus transfers in of matching age
-and fresh arrivals placed at their shelf-life end bucket
+minus transfers out of those same buckets, and fresh arrivals placed at their shelf-life end bucket
 min(shelf_ep-2, long), matching Simulator.step, which ages lots one
 bucket per epoch and wastes the r=1 leftover.  Together with the waste
-cap (waste <= start r=1 + trans_in r=1) this forces expiry waste
+cap (waste <= start r=1 + net transfers of r=1) this forces expiry waste
 exactly as the simulator does.  Per-bucket transfer-out caps
 (trans_out_b <= start bucket b + same-epoch arrival in bucket b, with
 no credit for transfers in) also rule out phantom circular transfers
@@ -133,6 +133,11 @@ class ORModel:
                         terms += [(arr * NV + self.o_order + s, -1)]
                     add(terms, ('fifo', t, s, j))
                     terms = [(b + self.o_inv + s * B + jj, 1) for jj in range(j + 1)]
+                    # Carry-over can only come from non-expiring lots
+                    # still present AFTER transfer. Bucket zero expires now.
+                    for li in lanes_out:
+                        terms += [(self._trans_idx(b, li, sku, bb), 1)
+                                  for bb in range(1, j + 2)]
                     for li in lanes_in:
                         terms += [(self._trans_idx(b, li, sku, bb), -1)
                                   for bb in range(1, j + 2)]
@@ -147,6 +152,8 @@ class ORModel:
                 # shelf-life-1-epoch arrival expiring the epoch it lands)
                 terms = [(b + self.o_waste + s, 1)]
                 if t > 0: terms.append(((t - 1) * NV + self.o_inv + s * B, -1))
+                for li in lanes_out:
+                    terms.append((self._trans_idx(b, li, sku, 0), 1))
                 for li in lanes_in:
                     terms.append((self._trans_idx(b, li, sku, 0), -1))
                 if arr is not None and ab < 0:

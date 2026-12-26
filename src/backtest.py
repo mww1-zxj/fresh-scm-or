@@ -46,9 +46,7 @@ SCENARIOS = {
  # sees +30% (partial promo signal), store 0 stock already depleted to
  # 15% at event onset while other stores hold 120%, and store 0 DC
  # replenishment is throttled to 30% of the epoch cap (local logistics
- # congestion during the surge). Constructed imbalance: without it DC
- # direct replenishment alone suffices and transfer correctly stays at
- # 0, as the balanced scenarios show (verified in pilot runs).
+ # congestion during the surge). This is a constructed stress scenario.
  'local_surge_store0': dict(demand=1.0, fc=1.0, lead=1, dc=1.0, init=1.0,
                             demand_by_store=[1.8,1.0,1.0], fc_by_store=[1.3,1.0,1.0],
                             inv_mult_by_store=[0.15,1.2,1.2],
@@ -251,6 +249,40 @@ def run_backtest(data, restored, fc, seeds=range(10), workers=4):
     results=_run_tasks(tasks,workers)
     return [r for out in results for r in out.values()]
 
+def paired_by_seed(rows, a, b, key, scenarios):
+    """Equal-weight fixed scenarios within seed, then resample whole seeds.
+
+    Reusing a seed across scenarios makes those rows dependent. A seed
+    contributes once to each bootstrap draw, with all its scenarios intact.
+    """
+    scenarios = tuple(scenarios)
+    values = {}
+    for row in rows:
+        if row['scenario'] not in scenarios or row['strategy'] not in (a, b):
+            continue
+        idx = (row['seed'], row['scenario'], row['strategy'])
+        if idx in values:
+            raise ValueError(f'duplicate paired row: {idx}')
+        values[idx] = row[key]
+    seeds = sorted({r['seed'] for r in rows})
+    if not seeds or not scenarios or len(values) != 2 * len(seeds) * len(scenarios):
+        raise ValueError('incomplete strategy x scenario x seed panel')
+    d = np.array([[values[seed, sc, a] - values[seed, sc, b] for sc in scenarios]
+                  for seed in seeds], dtype=float).mean(axis=1)
+    if not np.isfinite(d).all():
+        raise ValueError('non-finite paired difference')
+    ci = boot = None
+    if len(d) > 1:
+        se = d.std(ddof=1) / np.sqrt(len(d))
+        ci = [float(d.mean() - 1.96 * se), float(d.mean() + 1.96 * se)]
+        draws = np.random.default_rng(1).choice(d, size=(2000, len(d))).mean(axis=1)
+        boot = np.quantile(draws, [0.025, 0.975]).tolist()
+    return dict(mean_diff=float(d.mean()), ci95=ci, bootstrap_ci95=boot,
+                n=len(seeds) * len(scenarios), n_seeds=len(seeds),
+                mean_diff_by_seed={str(k): float(v) for k, v in zip(seeds, d)},
+                note='Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only.')
+
+
 def summarize(rows):
     strategies=[s for s in STRATEGIES if any(r['strategy']==s for r in rows)]
     agg={}
@@ -266,18 +298,7 @@ def summarize(rows):
             if rs:
                 by_scen[scen][strat]={k:float(np.mean([r[k] for r in rs])) for k in ['fill_rate','waste_rate','net_cost','trips','avg_inventory']}
     def paired(a,b,key,scens=None):
-        diffs=[]
-        for scen in (scens or SCENARIOS):
-            for seed in sorted(set(r['seed'] for r in rows)):
-                ra=[r for r in rows if r['scenario']==scen and r['seed']==seed and r['strategy']==a]
-                rb=[r for r in rows if r['scenario']==scen and r['seed']==seed and r['strategy']==b]
-                if ra and rb: diffs.append(ra[0][key]-rb[0][key])
-        d=np.array(diffs); se=d.std(ddof=1)/np.sqrt(len(d))
-        rng=np.random.default_rng(1)
-        boots=[np.mean(rng.choice(d,len(d),replace=True)) for _ in range(2000)]
-        return dict(mean_diff=float(d.mean()),ci95=[float(d.mean()-1.96*se),float(d.mean()+1.96*se)],
-                    bootstrap_ci95=[float(np.quantile(boots,0.025)),float(np.quantile(boots,0.975))],n=int(len(d)),
-                    note='seed/scenario paired CI; does not represent business variance across periods')
+        return paired_by_seed(rows, a, b, key, scens or SCENARIOS)
     pairs=[('B4_full_or','B1_no_restore_indep'),('B4_full_or','B2_restore_indep'),
            ('B4_full_or','B3_restore_joint_notransfer'),
            ('B2_restore_indep','B2_static_profile'),
@@ -291,9 +312,16 @@ def summarize(rows):
     for label,scens in [('balanced',BALANCED),('imbalance',IMBALANCE)]:
         transfer_split[label]={k:paired('B4_full_or','B3_restore_joint_notransfer',k,scens)
                                for k in ['net_cost','fill_rate','trips']}
+    decision_slices = {}
+    for name, group in [('normal', ['normal']),
+                        ('excluding_cutoff', [sc for sc in SCENARIOS if sc != 'dc_cutoff_store1'])]:
+        decision_slices[name] = {
+            baseline: {metric: paired('B4_full_or', baseline, metric, group)
+                       for metric in ('net_cost', 'fill_rate')}
+            for baseline in ('B2_restore_indep', 'B3_restore_joint_notransfer')}
     solve=[r['solve_time_mean'] for r in rows if 'solve_time_mean' in r]
     return dict(overall=agg,by_scenario=by_scen,paired=paired_out,
-                transfer_value_split=transfer_split,
+                transfer_value_split=transfer_split, decision_slices=decision_slices,
                 solve_time_mean=float(np.mean(solve)) if solve else None,
                 lp_fallbacks=int(sum(r.get('lp_fallbacks',0) for r in rows)))
 

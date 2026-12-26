@@ -5,8 +5,8 @@ ablation backtest (8 scenarios) -> sensitivity -> metrics/charts/docs.
 Usage: python3 run_pipeline.py [--parquet PATH] [--seeds N]
        [--skip-sensitivity] [--workers N] [--resume]
 --resume reuses outputs/checkpoint_stage1.{json,npz} (restoration +
-forecast + rolling forecast) and outputs/checkpoint_backtest.json /
-checkpoint_sensitivity.json when present, so an interrupted multi-hour
+forecast + rolling forecast) and outputs/checkpoint_backtest_age_v2.json /
+checkpoint_sensitivity_age_v2.json when present, so an interrupted multi-hour
 run does not restart from zero.  Checkpoints are written on every run.
 """
 import argparse, json, os, platform, time, csv
@@ -21,8 +21,8 @@ from src import charts, docs_gen
 
 CK1_JSON = 'outputs/checkpoint_stage1.json'
 CK1_NPZ = 'outputs/checkpoint_stage1.npz'
-CK_BT = 'outputs/checkpoint_backtest.json'
-CK_SENS = 'outputs/checkpoint_sensitivity.json'
+CK_BT = 'outputs/checkpoint_backtest_age_v2.json'
+CK_SENS = 'outputs/checkpoint_sensitivity_age_v2.json'
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--parquet', default='data/frn_train.parquet')
@@ -72,24 +72,25 @@ def main():
                             mu_by_origin=fc['mu_by_origin'],
                             sigma_by_origin=fc['sigma_by_origin'])
         print('stage1 checkpoint written', round(time.time() - t0), flush=True)
-    if a.resume and os.path.exists(CK_BT):
+    cache_key = dict(source=sha, seeds=a.seeds, method=method, model='age_v2')
+    if a.resume and os.path.exists(CK_BT) and json.load(open(CK_BT)).get('key') == cache_key:
         rows = json.load(open(CK_BT))['rows']
         print('resumed backtest checkpoint:', len(rows), 'rows', flush=True)
     else:
         rows = run_backtest(data, restored, fc, seeds=range(a.seeds), workers=a.workers)
-        json.dump(dict(rows=rows), open(CK_BT, 'w'), ensure_ascii=False)
+        json.dump(dict(rows=rows, key=cache_key), open(CK_BT, 'w'), ensure_ascii=False)
     bt = summarize(rows)
     print('backtest done', round(time.time() - t0), flush=True)
     json.dump(dict(backtest=bt, masking=masking, forecast=forecast),
               open('outputs/partial.json', 'w'), ensure_ascii=False)
     if a.skip_sensitivity:
         sens = {}
-    elif a.resume and os.path.exists(CK_SENS):
-        sens = json.load(open(CK_SENS))
+    elif a.resume and os.path.exists(CK_SENS) and json.load(open(CK_SENS)).get('key') == cache_key:
+        sens = json.load(open(CK_SENS))['values']
         print('resumed sensitivity checkpoint', flush=True)
     else:
         sens = sensitivity(data, restored, fc, workers=a.workers)
-        json.dump(sens, open(CK_SENS, 'w'), ensure_ascii=False)
+        json.dump(dict(values=sens, key=cache_key), open(CK_SENS, 'w'), ensure_ascii=False)
     print('sensitivity done', round(time.time() - t0), flush=True)
     metrics = dict(data={**summary(data), 'night_sales_share': data['night_sales_share'],
                          'parquet_sha256': sha, 'dates': [data['dates'][0], data['dates'][-1]]},

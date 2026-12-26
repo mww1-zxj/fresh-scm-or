@@ -34,42 +34,49 @@ def generate(metrics_path='outputs/metrics.json', assets_dir='assets'):
     ax.set_ylim(0, max(wape) * 1.22); plt.setp(ax.get_xticklabels(), rotation=18, ha='right')
     paths.append(_save(fig, os.path.join(assets_dir, 'masking_comparison.png')))
 
-    # 2. Ablation: net cost bars + fill rate line
-    bt = m['backtest']['overall']; labels = list(bt)
-    cost = [bt[k]['net_cost'] / 1000 for k in labels]
-    fill = [bt[k]['fill_rate'] for k in labels]
-    fig, ax = plt.subplots(figsize=(8.5, 4.2))
-    ax.bar(labels, cost, color='#1565c0', alpha=0.85, label='Net cost (k)')
-    ax.set_ylabel('Net cost (thousand, semi-physical)')
-    ax2 = ax.twinx()
-    ax2.plot(labels, fill, color='#2e7d32', marker='o', linewidth=2, label='Fill rate')
-    ax2.set_ylabel('Fill rate'); ax2.set_ylim(0, 1.05)
-    ax.set_title('Ablation backtest: net cost and fill rate (8 scenarios x 10 seeds)')
-    for i, (c, f) in enumerate(zip(cost, fill)):
-        ax.text(i, c + max(cost) * 0.012, f'{c:,.0f}k', ha='center', fontsize=8)
-        ax2.text(i, f + 0.025, f'{f:.3f}', ha='center', fontsize=8, color='#2e7d32')
-    ax.set_ylim(0, max(cost) * 1.15)
-    plt.setp(ax.get_xticklabels(), rotation=18, ha='right')
-    paths.append(_save(fig, os.path.join(assets_dir, 'ablation_cost_fill.png')))
+    # Paired panels keep the cost and fill scales separate.
+    def panels(labels, measures, title, colors, file):
+        y = np.arange(len(labels))
+        fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 4.6))
+        fig.suptitle(title, fontsize=13, fontweight='bold', color='#19364a')
+        for ax, (subtitle, values, fmt, limit), color in zip(axes, measures, colors):
+            ax.barh(y, values, height=0.55, color=color)
+            ax.set_title(subtitle, color='#44586a', fontsize=10, pad=10)
+            left = min(0, min(values)) * 1.35
+            ax.set_xlim(left, limit)
+            if left < 0:
+                ax.axvline(0, lw=0.6, color='#c2cfd4')
+            ax.spines[:].set_visible(False)
+            ax.set_xticks([])
+            ax.tick_params(axis='y', length=0, labelsize=9, pad=8)
+            for pos, v in enumerate(values):
+                ax.text(v + 0.02 * (limit-left), pos, fmt.format(v), va='center',
+                        fontsize=9, color='#19364a')
+        axes[0].set_yticks(y, labels)
+        axes[0].invert_yaxis()
+        paths.append(_save(fig, os.path.join(assets_dir, file)))
 
-    # 3. Imbalance transfer effect: trips by scenario B3 vs B4 + fill gain
-    by = m['backtest']['by_scenario']; scens = list(by)
-    trips_b4 = [by[s]['B4_full_or']['trips'] for s in scens]
-    fill_b3 = [by[s]['B3_restore_joint_notransfer']['fill_rate'] for s in scens]
-    fill_b4 = [by[s]['B4_full_or']['fill_rate'] for s in scens]
-    x = np.arange(len(scens))
-    fig, ax = plt.subplots(figsize=(9, 4.4))
-    ax.bar(x, trips_b4, color=['#c62828' if s in ('local_surge_store0', 'dc_cutoff_store1')
-                               else '#9e9e9e' for s in scens])
-    ax.set_xticks(x); ax.set_xticklabels(scens, rotation=18, ha='right')
-    ax.set_ylabel('B4 transfer trips per 10 days (mean)')
-    ax.set_title('Same-city transfer trips by scenario\n'
-                 '(grey = balanced scenarios, red = warehouse imbalance)')
-    for i, (tr, f3, f4) in enumerate(zip(trips_b4, fill_b3, fill_b4)):
-        ax.text(i, tr + max(max(trips_b4), 1) * 0.02,
-                f'{tr:.1f} trips\nfill {f3:.3f}->{f4:.3f}', ha='center', fontsize=8)
-    ax.set_ylim(0, max(max(trips_b4), 1) * 1.28)
-    paths.append(_save(fig, os.path.join(assets_dir, 'imbalance_transfer.png')))
+    bt = m['backtest']['overall']
+    n = m['backtest']['paired']['B4_full_or_vs_B2_restore_indep']['net_cost']['n_seeds']
+    costs = [v['net_cost'] for v in bt.values()]
+    fills = [v['fill_rate'] for v in bt.values()]
+    panels(list(bt),
+           [('Net cost (simulation units)', costs, '{:,.0f}', max(costs)*1.33),
+            ('Unit fill rate', fills, '{:.2%}', 1.22)],
+           f'Ten-day simulation averages  /  8 scenarios x {n} seeds',
+           ['#29669b', '#127968'], 'ablation_cost_fill.png')
+
+    by = m['backtest']['by_scenario']
+    trips = [v['B4_full_or']['trips'] for v in by.values()]
+    gains = [100*(v['B4_full_or']['fill_rate'] - v['B3_restore_joint_notransfer']['fill_rate'])
+             for v in by.values()]
+    palette = ['#b84636' if sc in ('local_surge_store0', 'dc_cutoff_store1')
+               else '#748697' for sc in by]
+    panels(list(by),
+           [('B4 transfers (trips)', trips, '{:.1f}', max(max(trips),1)*1.26),
+            ('B4 minus B3 fill rate (percentage points)', gains, '{:+.2f}', max(max(gains),1)*1.28)],
+           'Same-city transfers  /  10 days per scenario', [palette, palette],
+           'imbalance_transfer.png')
 
     # 4. Restoration uplift + forecast attribution (static vs rolling)
     up = m['restoration_uplift']; labels = list(up)

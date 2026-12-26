@@ -8,7 +8,7 @@
   "mean_units_per_core_hour": 1.3482072353363037,
   "zero_stockout_day_share": 0.4897222222222222,
   "n_common_skus": 95,
-  "night_sales_share": 0.06060478983484691,
+  "night_sales_share": 0.06060478983484693,
   "parquet_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
   "dates": [
    "2024-03-28",
@@ -21,7 +21,7 @@
    "hourshare": 0.8323756211455812,
    "discard": 0.8654664906735223,
    "tobit_em_nb": 0.923559548878781,
-   "ipw": 0.8682948672281751
+   "ipw": 0.8682948672281755
   },
   "k_fitted": 3.232371392529249,
   "k_source": "moment fit on uncensored train hours (series x hour mu)",
@@ -29,10 +29,10 @@
  },
  "restoration_uplift": {
   "naive": 1.0,
-  "discard": 1.1920561790466309,
+  "discard": 1.1920562982559204,
   "hourshare": 1.2792421579360962,
-  "tobit_em_nb": 1.2037051916122437,
-  "ipw": 1.1931427717208862
+  "tobit_em_nb": 1.2037053108215332,
+  "ipw": 1.1931428909301758
  },
  "masking": {
   "naive_masked": {
@@ -52,18 +52,18 @@
   },
   "tobit_em_nb": {
    "afternoon_wape": 0.8491199435644001,
-   "afternoon_bias_pct": 7.4439605314380834,
-   "day_total_bias_pct": 2.8356950134665335
+   "afternoon_bias_pct": 7.443960531438084,
+   "day_total_bias_pct": 2.835695013466535
   },
   "ipw": {
-   "afternoon_wape": 0.8318341683727379,
-   "afternoon_bias_pct": 3.646069885543711,
-   "day_total_bias_pct": 1.3889302810676514
+   "afternoon_wape": 0.831834168372738,
+   "afternoon_bias_pct": 3.6460698855437457,
+   "day_total_bias_pct": 1.3889302810676638
   },
   "in_sample_model_upper_bound": {
    "afternoon_wape": 0.788500118606615,
-   "afternoon_bias_pct": 1.0699881420551416,
-   "day_total_bias_pct": 0.4076002319034222
+   "afternoon_bias_pct": 1.069988142055142,
+   "day_total_bias_pct": 0.4076002319034229
   },
   "_meta": {
    "n_zero_stockout_days": 981,
@@ -88,47 +88,47 @@
     },
     "tobit_em_nb": {
      "censored_wape": 0.8491199435644001,
-     "censored_bias_pct": 7.4439605314380834
+     "censored_bias_pct": 7.443960531438084
     },
     "ipw": {
-     "censored_wape": 0.8318341683727379,
-     "censored_bias_pct": 3.646069885543711
+     "censored_wape": 0.831834168372738,
+     "censored_bias_pct": 3.6460698855437457
     }
    },
    "morning_peak_cut8h": {
     "hourshare": {
      "censored_wape": 0.8334104856446396,
-     "censored_bias_pct": 1.381252320612412
+     "censored_bias_pct": 1.3812523206124128
     },
     "discard": {
      "censored_wape": 0.7585959968129704,
      "censored_bias_pct": 7.271509026963314
     },
     "tobit_em_nb": {
-     "censored_wape": 0.7690590628329855,
+     "censored_wape": 0.7690590628329854,
      "censored_bias_pct": 9.358325127668413
     },
     "ipw": {
      "censored_wape": 0.7497218988243886,
-     "censored_bias_pct": 6.655325907732622
+     "censored_bias_pct": 6.655325907732658
     }
    },
    "random_start": {
     "hourshare": {
      "censored_wape": 0.8327528021444685,
-     "censored_bias_pct": -3.9270321414846263
+     "censored_bias_pct": -3.927032141484626
     },
     "discard": {
      "censored_wape": 0.8159377899242866,
      "censored_bias_pct": 4.919595461949579
     },
     "tobit_em_nb": {
-     "censored_wape": 0.8302678889437205,
+     "censored_wape": 0.8302678889437207,
      "censored_bias_pct": 8.595668435892536
     },
     "ipw": {
      "censored_wape": 0.8132740540400163,
-     "censored_bias_pct": 4.9875849676639525
+     "censored_bias_pct": 4.987584967663987
     }
    }
   },
@@ -140,7 +140,7 @@
     },
     "discard": {
      "n": 753,
-     "censored_bias_pct": 7.6541169346524285
+     "censored_bias_pct": 7.65411693465243
     },
     "tobit_em_nb": {
      "n": 753,
@@ -148,7 +148,7 @@
     },
     "ipw": {
      "n": 753,
-     "censored_bias_pct": 7.520378832247911
+     "censored_bias_pct": 7.520378832247945
     }
    },
    "weekend": {
@@ -158,7 +158,7 @@
     },
     "discard": {
      "n": 228,
-     "censored_bias_pct": -8.32815005089651
+     "censored_bias_pct": -8.328150050896506
     },
     "tobit_em_nb": {
      "n": 228,
@@ -166,7 +166,7 @@
     },
     "ipw": {
      "n": 228,
-     "censored_bias_pct": -6.875109015331589
+     "censored_bias_pct": -6.875109015331558
     }
    },
    "sales_low": {
@@ -176,7 +176,7 @@
     },
     "discard": {
      "n": 329,
-     "censored_bias_pct": 85.78371875855235
+     "censored_bias_pct": 85.78371875855234
     },
     "tobit_em_nb": {
      "n": 329,
@@ -184,7 +184,7 @@
     },
     "ipw": {
      "n": 329,
-     "censored_bias_pct": 88.37080940344744
+     "censored_bias_pct": 88.37080940344751
     }
    },
    "sales_mid": {
@@ -194,15 +194,15 @@
     },
     "discard": {
      "n": 328,
-     "censored_bias_pct": 15.887151149712983
+     "censored_bias_pct": 15.887151149712986
     },
     "tobit_em_nb": {
      "n": 328,
-     "censored_bias_pct": 21.952063530888857
+     "censored_bias_pct": 21.952063530888854
     },
     "ipw": {
      "n": 328,
-     "censored_bias_pct": 15.946642937737943
+     "censored_bias_pct": 15.946642937737977
     }
    },
    "sales_high": {
@@ -220,7 +220,7 @@
     },
     "ipw": {
      "n": 324,
-     "censored_bias_pct": -15.902804866208218
+     "censored_bias_pct": -15.90280486620819
     }
    }
   },
@@ -234,7 +234,7 @@
  "forecast": {
   "selection_wape_by_max_iter": {
    "150": 0.6807563413624294,
-   "300": 0.6822475902305066
+   "300": 0.6822475902305065
   },
   "chosen_max_iter": 150,
   "test_restored_target": {
@@ -248,9 +248,9 @@
   },
   "test_observed_target": {
    "wape_uncensored": 0.6729335375348424,
-   "bias_uncensored_pct": -41.11671869645473,
+   "bias_uncensored_pct": -41.116718696454726,
    "pinball50_uncensored": 0.6264792008103608,
-   "pinball90_uncensored": 0.3620328894364526,
+   "pinball90_uncensored": 0.3620328894364527,
    "coverage90_uncensored": 0.8709308821907038,
    "wape_vs_restored_all": 0.6846612069707181,
    "censored_bias_vs_restored_pct": -68.94157768260021
@@ -267,7 +267,7 @@
      "pinball50_uncensored": 0.5618277680321412,
      "pinball90_uncensored": 0.3289267305998292,
      "coverage90_uncensored": 0.8928104348624964,
-     "wape_vs_restored_all": 0.644550106979556,
+     "wape_vs_restored_all": 0.6445501069795561,
      "censored_bias_vs_restored_pct": -36.7635622080937
     },
     "test": {
@@ -282,19 +282,19 @@
    },
    "none_control": {
     "selection": {
-     "wape_uncensored": 0.6873172589615197,
-     "bias_uncensored_pct": -4.1746031479989165,
-     "pinball50_uncensored": 0.5672382267253184,
-     "pinball90_uncensored": 0.32912989005832677,
+     "wape_uncensored": 0.6873280532173973,
+     "bias_uncensored_pct": -4.201404017757444,
+     "pinball50_uncensored": 0.5672470100231879,
+     "pinball90_uncensored": 0.3291298900583268,
      "coverage90_uncensored": 0.9014379004996523,
-     "wape_vs_restored_all": 0.6473114837088799,
-     "censored_bias_vs_restored_pct": -34.32272723120553
+     "wape_vs_restored_all": 0.6473548155305542,
+     "censored_bias_vs_restored_pct": -34.34071975575444
     },
     "test": {
      "wape_uncensored": 0.658934996710113,
      "bias_uncensored_pct": -13.753976186109366,
      "pinball50_uncensored": 0.6134782496494611,
-     "pinball90_uncensored": 0.36685709527563004,
+     "pinball90_uncensored": 0.36685709527563,
      "coverage90_uncensored": 0.8820885009470675,
      "wape_vs_restored_all": 0.6281541166058922,
      "censored_bias_vs_restored_pct": -35.95684454370256
@@ -302,22 +302,22 @@
    },
    "actual_leaky_upper_bound": {
     "selection": {
-     "wape_uncensored": 0.68337423586104,
+     "wape_uncensored": 0.6833742358610397,
      "bias_uncensored_pct": -7.671052288474515,
-     "pinball50_uncensored": 0.5639628052703968,
-     "pinball90_uncensored": 0.32653277325232877,
-     "coverage90_uncensored": 0.8929436810576845,
+     "pinball50_uncensored": 0.5639628052703967,
+     "pinball90_uncensored": 0.32665575635040156,
+     "coverage90_uncensored": 0.8929911824827272,
      "wape_vs_restored_all": 0.6464002308200868,
      "censored_bias_vs_restored_pct": -36.30646294858585
     },
     "test": {
-     "wape_uncensored": 0.6547974156288185,
-     "bias_uncensored_pct": -18.354033261181634,
-     "pinball50_uncensored": 0.6096250564370552,
+     "wape_uncensored": 0.6544244701994266,
+     "bias_uncensored_pct": -17.90900303447272,
+     "pinball50_uncensored": 0.6092846173527926,
      "pinball90_uncensored": 0.3695655381856595,
      "coverage90_uncensored": 0.8858044405549209,
-     "wape_vs_restored_all": 0.6303058955359588,
-     "censored_bias_vs_restored_pct": -41.45800412031028
+     "wape_vs_restored_all": 0.629227748562272,
+     "censored_bias_vs_restored_pct": -40.964930494263555
     }
    }
   }
@@ -359,40 +359,40 @@
     "avg_inventory": 702.4067312986224
    },
    "B2_restore_indep": {
-    "fill_rate": 0.7281912707851592,
-    "waste_rate": 0.007451226425609724,
-    "net_cost": 395566.25934749574,
-    "gross_cost": 399829.83019715664,
+    "fill_rate": 0.7281912566180999,
+    "waste_rate": 0.007451226022727369,
+    "net_cost": 395566.26455441734,
+    "gross_cost": 399829.83539926424,
     "trips": 0.0,
     "stockout_series_epoch_rate": 0.2561276041666667,
-    "avg_inventory": 806.533344766346
+    "avg_inventory": 806.5332977020444
    },
    "B3_restore_joint_notransfer": {
-    "fill_rate": 0.7145523155543292,
-    "waste_rate": 0.007303511144109082,
-    "net_cost": 400179.4028933338,
-    "gross_cost": 404081.9753842634,
+    "fill_rate": 0.7145525573250247,
+    "waste_rate": 0.0073035100801454225,
+    "net_cost": 400179.8155128708,
+    "gross_cost": 404082.66168330907,
     "trips": 0.0,
-    "stockout_series_epoch_rate": 0.27387239583333334,
-    "avg_inventory": 781.7498837736248
+    "stockout_series_epoch_rate": 0.2738776041666667,
+    "avg_inventory": 781.74307803609
    },
    "B4_full_or": {
-    "fill_rate": 0.7486820451666081,
-    "waste_rate": 0.006352574706418486,
-    "net_cost": 389497.0943807272,
-    "gross_cost": 393644.0125632086,
-    "trips": 91.8,
-    "stockout_series_epoch_rate": 0.23924479166666668,
-    "avg_inventory": 812.751904187295
+    "fill_rate": 0.7487610498578428,
+    "waste_rate": 0.006148231870119998,
+    "net_cost": 389385.8697962693,
+    "gross_cost": 393524.75248203764,
+    "trips": 91.4625,
+    "stockout_series_epoch_rate": 0.23928385416666664,
+    "avg_inventory": 811.9480149242645
    },
    "B5_oracle": {
-    "fill_rate": 0.920696910988435,
-    "waste_rate": 1.9874365962486836e-05,
-    "net_cost": 308579.2434917749,
-    "gross_cost": 308579.2434917749,
-    "trips": 4.025,
-    "stockout_series_epoch_rate": 0.05814583333333333,
-    "avg_inventory": 60.733830416235925
+    "fill_rate": 0.9198816913572425,
+    "waste_rate": 8.215158374237229e-06,
+    "net_cost": 308808.11326623213,
+    "gross_cost": 308808.11326623213,
+    "trips": 3.7625,
+    "stockout_series_epoch_rate": 0.05891145833333333,
+    "avg_inventory": 61.60725768751463
    }
   },
   "by_scenario": {
@@ -419,32 +419,32 @@
      "avg_inventory": 749.1099547986855
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7934378585888988,
-     "waste_rate": 0.009255190867296616,
-     "net_cost": 323134.07897886966,
+     "fill_rate": 0.7934378404812057,
+     "waste_rate": 0.009255189858992116,
+     "net_cost": 323134.0843427917,
      "trips": 0.0,
-     "avg_inventory": 851.0530986527522
+     "avg_inventory": 851.0530366573897
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7765852459583721,
-     "waste_rate": 0.008373354605223595,
-     "net_cost": 328517.29509111965,
+     "fill_rate": 0.776585228925249,
+     "waste_rate": 0.008373353661393971,
+     "net_cost": 328517.3002377132,
      "trips": 0.0,
-     "avg_inventory": 777.0081438143906
+     "avg_inventory": 777.0080923190801
     },
     "B4_full_or": {
-     "fill_rate": 0.7898959055151489,
-     "waste_rate": 0.0070682381991244644,
-     "net_cost": 325210.5831136579,
-     "trips": 83.6,
-     "avg_inventory": 776.9350751086048
+     "fill_rate": 0.7899188780025422,
+     "waste_rate": 0.006889686099301991,
+     "net_cost": 325123.0842536314,
+     "trips": 81.4,
+     "avg_inventory": 776.8167853518398
     },
     "B5_oracle": {
-     "fill_rate": 0.9947409934908882,
-     "waste_rate": 9.054574374408917e-06,
-     "net_cost": 250634.761629098,
-     "trips": 4.5,
-     "avg_inventory": 29.23752259214225
+     "fill_rate": 0.9941427908740241,
+     "waste_rate": 1.425205849416973e-06,
+     "net_cost": 250796.56070705823,
+     "trips": 4.3,
+     "avg_inventory": 29.83914887990587
     }
    },
    "demand_up20": {
@@ -470,32 +470,32 @@
      "avg_inventory": 622.2981982461716
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7250558563792642,
-     "waste_rate": 0.004756742720204247,
-     "net_cost": 415875.84963774064,
+     "fill_rate": 0.725055837262113,
+     "waste_rate": 0.004756742616943356,
+     "net_cost": 415875.85710248793,
      "trips": 0.0,
-     "avg_inventory": 703.3003974214254
+     "avg_inventory": 703.3003428586485
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7039310434174426,
-     "waste_rate": 0.004376773724428083,
-     "net_cost": 424379.3552216152,
+     "fill_rate": 0.7039310267171369,
+     "waste_rate": 0.004376773346899973,
+     "net_cost": 424379.36145657115,
      "trips": 0.0,
-     "avg_inventory": 626.1332344250117
+     "avg_inventory": 626.1331947733199
     },
     "B4_full_or": {
-     "fill_rate": 0.7181095017369217,
-     "waste_rate": 0.0034302082066066603,
-     "net_cost": 419955.2938492958,
-     "trips": 86.4,
-     "avg_inventory": 626.5342185480364
+     "fill_rate": 0.7183767399499483,
+     "waste_rate": 0.0031585318521811763,
+     "net_cost": 419807.18744742515,
+     "trips": 86.9,
+     "avg_inventory": 625.9926485451906
     },
     "B5_oracle": {
-     "fill_rate": 0.9914298678408986,
-     "waste_rate": 8.518018306924546e-06,
-     "net_cost": 304596.98746542656,
-     "trips": 4.1,
-     "avg_inventory": 51.144054815197016
+     "fill_rate": 0.9907340141636418,
+     "waste_rate": 2.477602553718522e-06,
+     "net_cost": 304816.91830929706,
+     "trips": 3.9,
+     "avg_inventory": 52.5814588695261
     }
    },
    "heatwave": {
@@ -521,32 +521,32 @@
      "avg_inventory": 681.8564006671518
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7396104852924628,
-     "waste_rate": 0.005417601173032122,
-     "net_cost": 427700.33963709336,
+     "fill_rate": 0.7396104664407492,
+     "waste_rate": 0.005417600454493631,
+     "net_cost": 427700.34732445114,
      "trips": 0.0,
-     "avg_inventory": 785.432179859367
+     "avg_inventory": 785.4321194056292
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7205651708283232,
-     "waste_rate": 0.004844534737684039,
-     "net_cost": 435508.35754402756,
+     "fill_rate": 0.7205651540053384,
+     "waste_rate": 0.004844534342762412,
+     "net_cost": 435508.36448189116,
      "trips": 0.0,
-     "avg_inventory": 708.5298341281699
+     "avg_inventory": 708.5297844108411
     },
     "B4_full_or": {
-     "fill_rate": 0.7354045140097317,
-     "waste_rate": 0.0038701843054722365,
-     "net_cost": 430597.7612551179,
-     "trips": 90.7,
-     "avg_inventory": 711.9283199849211
+     "fill_rate": 0.7356682500891577,
+     "waste_rate": 0.0036447855108407445,
+     "net_cost": 430400.75464360137,
+     "trips": 89.5,
+     "avg_inventory": 711.6504753515861
     },
     "B5_oracle": {
-     "fill_rate": 0.9891802038771621,
-     "waste_rate": 1.0468738328720535e-05,
-     "net_cost": 317261.8420296589,
-     "trips": 4.5,
-     "avg_inventory": 62.18175520155214
+     "fill_rate": 0.9885594794339683,
+     "waste_rate": 1.718379946495271e-06,
+     "net_cost": 317428.80606182665,
+     "trips": 4.3,
+     "avg_inventory": 63.404814487701834
     }
    },
    "supply_delay": {
@@ -572,32 +572,32 @@
      "avg_inventory": 837.4906470566002
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7475419787354972,
-     "waste_rate": 0.010078472052766031,
-     "net_cost": 343799.5161877417,
+     "fill_rate": 0.7475419776541801,
+     "waste_rate": 0.010078472638134427,
+     "net_cost": 343799.5168339807,
      "trips": 0.0,
-     "avg_inventory": 889.7737984885971
+     "avg_inventory": 889.7738089140106
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7434361879246855,
-     "waste_rate": 0.013405630021657464,
-     "net_cost": 340236.7011990483,
+     "fill_rate": 0.7434382311067427,
+     "waste_rate": 0.013405625820921743,
+     "net_cost": 340239.96177802637,
      "trips": 0.0,
-     "avg_inventory": 1064.0222193259622
+     "avg_inventory": 1063.9681430859248
     },
     "B4_full_or": {
-     "fill_rate": 0.757019519302748,
-     "waste_rate": 0.01003761168238998,
-     "net_cost": 335621.9119957328,
-     "trips": 100.9,
-     "avg_inventory": 1046.7242430286713
+     "fill_rate": 0.7573011376628744,
+     "waste_rate": 0.00989351658228806,
+     "net_cost": 335502.0688097433,
+     "trips": 104.4,
+     "avg_inventory": 1046.5107621067878
     },
     "B5_oracle": {
-     "fill_rate": 0.818980150276376,
-     "waste_rate": 3.536000531667833e-05,
-     "net_cost": 282848.07971023343,
-     "trips": 2.6,
-     "avg_inventory": 100.27229633547117
+     "fill_rate": 0.8187562632383433,
+     "waste_rate": 4.594645426770728e-05,
+     "net_cost": 282953.1802748178,
+     "trips": 1.8,
+     "avg_inventory": 101.20756188439984
     }
    },
    "promo": {
@@ -623,32 +623,32 @@
      "avg_inventory": 944.0159782674955
     },
     "B2_restore_indep": {
-     "fill_rate": 0.794225538706287,
-     "waste_rate": 0.008495319930814055,
-     "net_cost": 435484.0790610646,
+     "fill_rate": 0.7942255267818323,
+     "waste_rate": 0.008495319660145962,
+     "net_cost": 435484.084100736,
      "trips": 0.0,
-     "avg_inventory": 1115.9848450140823
+     "avg_inventory": 1115.9847872676519
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7851208000313005,
-     "waste_rate": 0.008005215138462649,
-     "net_cost": 439939.79044433264,
+     "fill_rate": 0.7851207838793668,
+     "waste_rate": 0.008005214210259822,
+     "net_cost": 439939.79691987234,
      "trips": 0.0,
-     "avg_inventory": 1117.032508235589
+     "avg_inventory": 1117.0324201818905
     },
     "B4_full_or": {
-     "fill_rate": 0.7994128137767792,
-     "waste_rate": 0.006705633472268942,
-     "net_cost": 434705.2377761811,
-     "trips": 83.2,
-     "avg_inventory": 1122.4057116880908
+     "fill_rate": 0.799695377610858,
+     "waste_rate": 0.006568246279310699,
+     "net_cost": 434519.9982447621,
+     "trips": 82.9,
+     "avg_inventory": 1122.1849586533594
     },
     "B5_oracle": {
-     "fill_rate": 0.9820571540336381,
-     "waste_rate": 5.082337700680413e-05,
-     "net_cost": 339899.06669804815,
-     "trips": 4.6,
-     "avg_inventory": 94.47949627883033
+     "fill_rate": 0.9817485424654062,
+     "waste_rate": 8.930815019320348e-06,
+     "net_cost": 339998.9956942206,
+     "trips": 4.4,
+     "avg_inventory": 95.09143358032402
     }
    },
    "high_stockout": {
@@ -674,32 +674,32 @@
      "avg_inventory": 678.305309371588
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7575835215915598,
-     "waste_rate": 0.006739768823270516,
-     "net_cost": 370145.9877556948,
+     "fill_rate": 0.7575835036400861,
+     "waste_rate": 0.00673976831588464,
+     "net_cost": 370145.9939970403,
      "trips": 0.0,
-     "avg_inventory": 768.9013711855364
+     "avg_inventory": 768.901311700948
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7384510706727634,
-     "waste_rate": 0.005931653657049252,
-     "net_cost": 377049.63955254713,
+     "fill_rate": 0.738451054918213,
+     "waste_rate": 0.005931653117902688,
+     "net_cost": 377049.6450583631,
      "trips": 0.0,
-     "avg_inventory": 693.4946584235762
+     "avg_inventory": 693.4946097174978
     },
     "B4_full_or": {
-     "fill_rate": 0.7536976721145999,
-     "waste_rate": 0.004739493362432682,
-     "net_cost": 372604.57845434285,
-     "trips": 95.0,
-     "avg_inventory": 693.0985812019314
+     "fill_rate": 0.7538369376088883,
+     "waste_rate": 0.0043764147272218916,
+     "net_cost": 372474.6884230069,
+     "trips": 92.2,
+     "avg_inventory": 693.3904159452228
     },
     "B5_oracle": {
-     "fill_rate": 0.9936132971027247,
-     "waste_rate": 1.686156340864922e-05,
-     "net_cost": 278278.4936247137,
+     "fill_rate": 0.9929296613603646,
+     "waste_rate": 2.3732287905152953e-21,
+     "net_cost": 278493.06357554434,
      "trips": 4.2,
-     "avg_inventory": 36.99979015111439
+     "avg_inventory": 38.007899613659916
     }
    },
    "local_surge_store0": {
@@ -713,7 +713,7 @@
     "B1_no_restore_indep": {
      "fill_rate": 0.5643641461038376,
      "waste_rate": 0.0033570670777339,
-     "net_cost": 516856.11673190293,
+     "net_cost": 516856.11673190305,
      "trips": 0.0,
      "avg_inventory": 421.31005228592505
     },
@@ -725,32 +725,32 @@
      "avg_inventory": 628.2013285613492
     },
     "B2_restore_indep": {
-     "fill_rate": 0.7228637068521506,
-     "waste_rate": 0.006478008078852726,
-     "net_cost": 441619.8516078474,
+     "fill_rate": 0.7228636933467143,
+     "waste_rate": 0.006478007424832707,
+     "net_cost": 441619.8568308068,
      "trips": 0.0,
-     "avg_inventory": 791.602413058922
+     "avg_inventory": 791.6023572358229
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.7141379044995729,
-     "waste_rate": 0.005979803949707889,
-     "net_cost": 445519.01953927195,
+     "fill_rate": 0.7141378897968101,
+     "waste_rate": 0.005979803544748308,
+     "net_cost": 445519.0258591698,
      "trips": 0.0,
-     "avg_inventory": 770.8936778583914
+     "avg_inventory": 770.8936168679035
     },
     "B4_full_or": {
-     "fill_rate": 0.7321194242712185,
-     "waste_rate": 0.00460529577919214,
-     "net_cost": 439481.4530360154,
-     "trips": 90.1,
-     "avg_inventory": 770.2683144103328
+     "fill_rate": 0.7325294800770736,
+     "waste_rate": 0.004337840171002616,
+     "net_cost": 439195.3042702731,
+     "trips": 91.8,
+     "avg_inventory": 770.0430366605162
     },
     "B5_oracle": {
-     "fill_rate": 0.9232911251637719,
-     "waste_rate": 7.860342263433863e-06,
-     "net_cost": 335905.72933944035,
-     "trips": 3.6,
-     "avg_inventory": 89.19670009035084
+     "fill_rate": 0.9213895883961511,
+     "waste_rate": 2.6854669761026193e-06,
+     "net_cost": 336385.6920009466,
+     "trips": 3.2,
+     "avg_inventory": 90.37003157858021
     }
    },
    "dc_cutoff_store1": {
@@ -776,515 +776,1010 @@
      "avg_inventory": 477.9760334199377
     },
     "B2_restore_indep": {
-     "fill_rate": 0.5452112201351526,
-     "waste_rate": 0.008388707758641464,
-     "net_cost": 406770.371913914,
+     "fill_rate": 0.5452112073379183,
+     "waste_rate": 0.008388707212392106,
+     "net_cost": 406770.37590304425,
      "trips": 0.0,
-     "avg_inventory": 546.218654450086
+     "avg_inventory": 546.218617576254
     },
     "B3_restore_joint_notransfer": {
-     "fill_rate": 0.5341911011021735,
-     "waste_rate": 0.007511123318659685,
-     "net_cost": 410285.06455470773,
+     "fill_rate": 0.534191089251341,
+     "waste_rate": 0.0075111225962744745,
+     "net_cost": 410285.0683113595,
      "trips": 0.0,
-     "avg_inventory": 496.88479397790707
+     "avg_inventory": 496.88476293226284
     },
     "B4_full_or": {
-     "fill_rate": 0.703797010605717,
-     "waste_rate": 0.01036393264386078,
-     "net_cost": 357799.93556547386,
-     "trips": 104.5,
-     "avg_inventory": 754.1207695277723
+     "fill_rate": 0.7027615978613997,
+     "waste_rate": 0.010316833738812797,
+     "net_cost": 358063.87227771146,
+     "trips": 102.6,
+     "avg_inventory": 748.9950367796126
     },
     "B5_oracle": {
-     "fill_rate": 0.6722824961220206,
-     "waste_rate": 2.0048308694275147e-05,
-     "net_cost": 359208.98743758013,
-     "trips": 4.1,
-     "avg_inventory": 22.35902786522927
+     "fill_rate": 0.6707931909260406,
+     "waste_rate": 2.537342381136809e-06,
+     "net_cost": 359591.6895061461,
+     "trips": 4.0,
+     "avg_inventory": 22.355712606019246
     }
    }
   },
   "paired": {
    "B4_full_or_vs_B1_no_restore_indep": {
     "net_cost": {
-     "mean_diff": -58163.117597924385,
+     "mean_diff": -58274.342182382265,
      "ci95": [
-      -61094.05922323468,
-      -55232.17597261409
+      -59059.21528516289,
+      -57489.46907960164
      ],
      "bootstrap_ci95": [
-      -61098.83502678541,
-      -55296.27168827363
+      -58980.992008210895,
+      -57535.79523445294
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -58600.26489555992,
+      "1001": -57513.68443605321,
+      "1002": -58460.66861247338,
+      "1003": -55605.52347361995,
+      "1004": -60291.15107300904,
+      "1005": -57118.769473744185,
+      "1006": -58819.76938155252,
+      "1007": -59051.77758234318,
+      "1008": -58550.2074303881,
+      "1009": -58731.60546507916
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
-     "mean_diff": 0.1369904149209425,
+     "mean_diff": 0.13706941961217717,
      "ci95": [
-      0.1278692151587067,
-      0.1461116146831783
+      0.13571650682746741,
+      0.13842233239688692
      ],
      "bootstrap_ci95": [
-      0.12843487960040656,
-      0.14672883672108084
+      0.13569024793442333,
+      0.13826528326906756
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.1370864603891612,
+      "1001": 0.13695396320518188,
+      "1002": 0.13844845290270041,
+      "1003": 0.13607431530383232,
+      "1004": 0.1402327891960689,
+      "1005": 0.13209141672586508,
+      "1006": 0.13902861842138037,
+      "1007": 0.13656087356205449,
+      "1008": 0.13637097559305383,
+      "1009": 0.13784633082247313
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "waste_rate": {
-     "mean_diff": 0.003300719291591749,
+     "mean_diff": 0.003096376455293261,
      "ci95": [
-      0.00279290311551535,
-      0.003808535467668148
+      0.0025378511229098297,
+      0.0036549017876766924
      ],
      "bootstrap_ci95": [
-      0.002794951941301608,
-      0.0038078914445001896
+      0.00256274442857774,
+      0.0036474054608399615
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.0038497648020016906,
+      "1001": 0.003060753939098827,
+      "1002": 0.0027540148375499755,
+      "1003": 0.004980843689645831,
+      "1004": 0.0027713154732093436,
+      "1005": 0.0027020873546002824,
+      "1006": 0.0037099513938478306,
+      "1007": 0.0016584155717261238,
+      "1008": 0.002972023749924824,
+      "1009": 0.0025045937413278796
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    },
    "B4_full_or_vs_B2_restore_indep": {
     "net_cost": {
-     "mean_diff": -6069.16496676858,
+     "mean_diff": -6180.394758148054,
      "ci95": [
-      -9741.136518379679,
-      -2397.1934151574806
+      -6620.748158032357,
+      -5740.041358263751
      ],
      "bootstrap_ci95": [
-      -9817.19205878378,
-      -2622.823465461287
+      -6589.59384850858,
+      -5761.180014988344
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -6914.755130025682,
+      "1001": -6318.988714378524,
+      "1002": -6659.603067306765,
+      "1003": -5314.87330566896,
+      "1004": -6069.165277053835,
+      "1005": -5069.070507971643,
+      "1006": -7343.494138574693,
+      "1007": -6205.625009045361,
+      "1008": -5565.311836063862,
+      "1009": -6343.060595391216
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
-     "mean_diff": 0.020490774381449015,
+     "mean_diff": 0.020569793239742888,
      "ci95": [
-      0.008894462863408056,
-      0.03208708589948997
+      0.019514806253431605,
+      0.02162478022605417
      ],
      "bootstrap_ci95": [
-      0.009605391757481022,
-      0.032261475199905396
+      0.01955770265951264,
+      0.0215527942439673
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.022143596921288047,
+      "1001": 0.021592437927048028,
+      "1002": 0.022142035143248626,
+      "1003": 0.020488187558183907,
+      "1004": 0.020140862741378815,
+      "1005": 0.018076335892335857,
+      "1006": 0.02305662720219806,
+      "1007": 0.019218426546102424,
+      "1008": 0.01819159728234357,
+      "1009": 0.020647825183301577
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "waste_rate": {
-     "mean_diff": -0.0010986517191912373,
+     "mean_diff": -0.001302994152607371,
      "ci95": [
-      -0.0014250163222641983,
-      -0.0007722871161182763
+      -0.0015185698208479803,
+      -0.0010874184843667617
      ],
      "bootstrap_ci95": [
-      -0.001403703460745382,
-      -0.0007785281751653609
+      -0.001505616380858297,
+      -0.0011003636761443827
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -0.0017628872650738436,
+      "1001": -0.0014191193920137677,
+      "1002": -0.0016268266187568037,
+      "1003": -0.00098462001863849,
+      "1004": -0.0008444007607171406,
+      "1005": -0.001343522234797625,
+      "1006": -0.0014392007272198241,
+      "1007": -0.0016989701145659925,
+      "1008": -0.000836216422219856,
+      "1009": -0.001074177972070368
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    },
    "B4_full_or_vs_B3_restore_joint_notransfer": {
     "net_cost": {
-     "mean_diff": -10682.30851260658,
+     "mean_diff": -10793.945716601515,
      "ci95": [
-      -14173.944514467643,
-      -7190.672510745516
+      -11107.56723143443,
+      -10480.324201768599
      ],
      "bootstrap_ci95": [
-      -14299.852799362368,
-      -7363.052205092729
+      -11108.670401978301,
+      -10529.846608155778
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -10917.197691181616,
+      "1001": -10794.703793067187,
+      "1002": -10600.687231491349,
+      "1003": -10255.488167028096,
+      "1004": -10931.740338231539,
+      "1005": -10246.358535589941,
+      "1006": -11914.035577800503,
+      "1007": -11217.906965686889,
+      "1008": -10343.550715311663,
+      "1009": -10717.788150626351
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
-     "mean_diff": 0.034129729612278926,
+     "mean_diff": 0.03420849253281806,
      "ci95": [
-      0.022828306174215475,
-      0.04543115305034238
+      0.03347016853227123,
+      0.03494681653336489
      ],
      "bootstrap_ci95": [
-      0.023058432224303572,
-      0.04578775237838773
+      0.0335312436632968,
+      0.03491241899190173
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.03488045715704427,
+      "1001": 0.03465626524068151,
+      "1002": 0.03414157531659419,
+      "1003": 0.034303231338736084,
+      "1004": 0.034947440399498736,
+      "1005": 0.0324117695117383,
+      "1006": 0.03655984496765276,
+      "1007": 0.033566768879527656,
+      "1008": 0.03268764806633288,
+      "1009": 0.03392992445037425
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "waste_rate": {
-     "mean_diff": -0.0009509364376905964,
+     "mean_diff": -0.0011552782100254268,
      "ci95": [
-      -0.0013334833354827521,
-      -0.0005683895398984407
+      -0.0013475721096670404,
+      -0.0009629843103838131
      ],
      "bootstrap_ci95": [
-      -0.0013195465716427616,
-      -0.0005508534911256261
+      -0.0013422696953387459,
+      -0.000987716234532225
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -0.001135627569833597,
+      "1001": -0.0013227221867417784,
+      "1002": -0.0015118856816387764,
+      "1003": -0.0011678272568529293,
+      "1004": -0.0008349150925454652,
+      "1005": -0.0011507725249355022,
+      "1006": -0.0009777128484680774,
+      "1007": -0.0017692580860751454,
+      "1008": -0.0008103770791100123,
+      "1009": -0.0008716837740529854
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    },
    "B2_restore_indep_vs_B2_static_profile": {
     "net_cost": {
-     "mean_diff": -15152.546094542788,
+     "mean_diff": -15152.540887621184,
      "ci95": [
-      -16965.50110300227,
-      -13339.591086083306
+      -15741.3595384913,
+      -14563.722236751068
      ],
      "bootstrap_ci95": [
-      -17065.73946961444,
-      -13404.251066032553
+      -15737.590179345252,
+      -14619.929136215489
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -14458.549167181773,
+      "1001": -14933.111493866621,
+      "1002": -15584.2051214417,
+      "1003": -13767.034617145364,
+      "1004": -16986.87555615254,
+      "1005": -15448.466036880665,
+      "1006": -14129.02275681941,
+      "1007": -15858.498478047317,
+      "1008": -15673.292936318641,
+      "1009": -14686.352712357824
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
-     "mean_diff": 0.03216943554806559,
+     "mean_diff": 0.03216942138100637,
      "ci95": [
-      0.028505931120165955,
-      0.03583293997596522
+      0.031194890156920344,
+      0.0331439526050924
      ],
      "bootstrap_ci95": [
-      0.028654135849191156,
-      0.03612640183321716
+      0.03127068414840873,
+      0.03316599790026721
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.03032772573820075,
+      "1001": 0.03293956605390892,
+      "1002": 0.03187170610520952,
+      "1003": 0.03130306301203342,
+      "1004": 0.03523907518773704,
+      "1005": 0.03092874631297461,
+      "1006": 0.03134754006375515,
+      "1007": 0.033368239906288955,
+      "1008": 0.033659108139494034,
+      "1009": 0.03070944329046134
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "waste_rate": {
-     "mean_diff": 0.0036393848749409923,
+     "mean_diff": 0.003639384472058639,
      "ci95": [
-      0.003342659450991877,
-      0.003936110298890108
+      0.0031209590969626315,
+      0.004157809847154646
      ],
      "bootstrap_ci95": [
-      0.0033331833453855595,
-      0.003943388092818085
+      0.0031300044651571884,
+      0.004131220527897146
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.004637395425978056,
+      "1001": 0.0039035361315485034,
+      "1002": 0.0037610081504938714,
+      "1003": 0.005177132560047424,
+      "1004": 0.002989567958114939,
+      "1005": 0.003249038922654452,
+      "1006": 0.004084472641443962,
+      "1007": 0.0024448705767758424,
+      "1008": 0.0031477078296743015,
+      "1009": 0.0029991145238550294
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    },
    "B2_static_profile_vs_B1_no_restore_indep": {
     "net_cost": {
      "mean_diff": -36941.40653661302,
      "ci95": [
-      -38708.16524041063,
-      -35174.64783281542
+      -37256.62788767545,
+      -36626.185185550596
      ],
      "bootstrap_ci95": [
-      -38751.02808741419,
-      -35210.338954656516
+      -37244.8598851414,
+      -36649.52158151109
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -37226.96059835247,
+      "1001": -36261.58422780807,
+      "1002": -36216.86042372492,
+      "1003": -36523.615550805625,
+      "1004": -37235.11023980266,
+      "1005": -36601.23292889188,
+      "1006": -37347.25248615842,
+      "1007": -36987.6540952505,
+      "1008": -37311.6026580056,
+      "1009": -37702.19215733012
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
      "mean_diff": 0.08433020499142789,
      "ci95": [
-      0.08172443556589576,
-      0.08693597441696002
+      0.08366181559986591,
+      0.08499859438298987
      ],
      "bootstrap_ci95": [
-      0.08161036938429134,
-      0.08681439212138667
+      0.08368174982778372,
+      0.0849849421650653
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.08461513772967239,
+      "1001": 0.08242195922422493,
+      "1002": 0.08443471165424225,
+      "1003": 0.08428306473361499,
+      "1004": 0.08485285126695302,
+      "1005": 0.08308633452055461,
+      "1006": 0.08462445115542719,
+      "1007": 0.08397420710966312,
+      "1008": 0.08452027017121622,
+      "1009": 0.08648906234871022
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "waste_rate": {
      "mean_diff": 0.0007599861358419939,
      "ci95": [
-      0.0006960221104733113,
-      0.0008239501612106766
+      0.0006509991915218652,
+      0.0008689730801621227
      ],
      "bootstrap_ci95": [
-      0.000693720003855294,
-      0.0008239154460999461
+      0.0006649730162839734,
+      0.0008675064613950972
      ],
      "n": 80,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.0009752566410974789,
+      "1001": 0.0005763371995640917,
+      "1002": 0.0006198333058129073,
+      "1003": 0.000788331148236898,
+      "1004": 0.0006261482758115448,
+      "1005": 0.0007965706667434557,
+      "1006": 0.001064679479623693,
+      "1007": 0.0009125151095162739,
+      "1008": 0.0006605323424703781,
+      "1009": 0.0005796571895432176
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    }
   },
   "transfer_value_split": {
    "balanced": {
     "net_cost": {
-     "mean_diff": -4489.295434727029,
+     "mean_diff": -4634.441351711231,
      "ci95": [
-      -4712.101335314081,
-      -4266.489534139977
+      -4955.138601813877,
+      -4313.744101608584
      ],
      "bootstrap_ci95": [
-      -4724.605251768828,
-      -4280.383369646124
+      -4943.1426845922915,
+      -4359.315691110999
      ],
      "n": 60,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -4646.123940865703,
+      "1001": -4780.877746142981,
+      "1002": -4647.7357701877,
+      "1003": -3916.712461079762,
+      "1004": -4967.312593114747,
+      "1005": -4188.271826631477,
+      "1006": -5773.732650325866,
+      "1007": -4823.686742822571,
+      "1008": -4249.104188002278,
+      "1009": -4350.855597939216
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
-     "mean_diff": 0.014241734603840385,
+     "mean_diff": 0.014450973562037056,
      "ci95": [
-      0.013811210621710956,
-      0.014672258585969813
+      0.013744526264153421,
+      0.015157420859920692
      ],
      "bootstrap_ci95": [
-      0.013828894156279537,
-      0.014680324537809852
+      0.013836434346042013,
+      0.015137626370656935
      ],
      "n": 60,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.014925511877454925,
+      "1001": 0.015058436835989916,
+      "1002": 0.01402900634029545,
+      "1003": 0.013736298126583982,
+      "1004": 0.015632192415072726,
+      "1005": 0.01311590722298428,
+      "1006": 0.016723372036908008,
+      "1007": 0.014045685240648273,
+      "1008": 0.013107966547278693,
+      "1009": 0.014135358977154325
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "trips": {
-     "mean_diff": 89.96666666666667,
+     "mean_diff": 89.55,
      "ci95": [
-      86.92526021730691,
-      93.00807311602642
+      85.28076396229032,
+      93.81923603770967
      ],
      "bootstrap_ci95": [
-      86.73291666666667,
-      93.05041666666666
+      85.21625,
+      93.21666666666667
      ],
      "n": 60,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 90.16666666666667,
+      "1001": 88.0,
+      "1002": 96.5,
+      "1003": 92.33333333333333,
+      "1004": 89.83333333333333,
+      "1005": 78.0,
+      "1006": 94.66666666666667,
+      "1007": 95.5,
+      "1008": 77.0,
+      "1009": 93.5
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    },
    "imbalance": {
     "net_cost": {
-     "mean_diff": -29261.347746245225,
+     "mean_diff": -29272.458811272365,
      "ci95": [
-      -39713.42550923803,
-      -18809.269983252412
+      -29739.180690964633,
+      -28805.736931580097
      ],
      "bootstrap_ci95": [
-      -39299.531204108804,
-      -19595.167021170426
+      -29718.334517615724,
+      -28857.328269352227
      ],
      "n": 20,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": -29730.418942129356,
+      "1001": -28836.181933839805,
+      "1002": -28459.541615402297,
+      "1003": -29271.815284873097,
+      "1004": -28825.023573581915,
+      "1005": -28420.618662465335,
+      "1006": -30334.944360224414,
+      "1007": -30400.56763427984,
+      "1008": -28626.89029723982,
+      "1009": -29818.585808687756
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "fill_rate": {
-     "mean_diff": 0.09379371463759456,
+     "mean_diff": 0.09348104944516109,
      "ci95": [
-      0.05969349511618444,
-      0.12789393415900469
+      0.09230863916910967,
+      0.0946534597212125
      ],
      "bootstrap_ci95": [
-      0.062438753486634205,
-      0.12488411009281265
+      0.09234840501857816,
+      0.09460180824433004
      ],
      "n": 20,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 0.0947452929958123,
+      "1001": 0.09344975045475629,
+      "1002": 0.0944792822454904,
+      "1003": 0.09600403097519239,
+      "1004": 0.09289318435277677,
+      "1005": 0.09029935637800035,
+      "1006": 0.096069263759887,
+      "1007": 0.09213001979616581,
+      "1008": 0.09142669262349545,
+      "1009": 0.09331362087003403
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     },
     "trips": {
-     "mean_diff": 97.3,
+     "mean_diff": 97.2,
      "ci95": [
-      93.55380574870695,
-      101.04619425129304
+      94.34395424873247,
+      100.05604575126753
      ],
      "bootstrap_ci95": [
-      93.64875,
-      100.8
+      94.55,
+      100.05
      ],
      "n": 20,
-     "note": "seed/scenario paired CI; does not represent business variance across periods"
+     "n_seeds": 10,
+     "mean_diff_by_seed": {
+      "1000": 103.5,
+      "1001": 93.5,
+      "1002": 94.5,
+      "1003": 101.0,
+      "1004": 96.0,
+      "1005": 96.5,
+      "1006": 104.0,
+      "1007": 96.5,
+      "1008": 89.0,
+      "1009": 97.5
+     },
+     "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
     }
    }
   },
-  "solve_time_mean": 0.9989680180946986,
+  "decision_slices": {
+   "normal": {
+    "B2_restore_indep": {
+     "net_cost": {
+      "mean_diff": 1988.999910839647,
+      "ci95": [
+       1600.789371325071,
+       2377.210450354223
+      ],
+      "bootstrap_ci95": [
+       1614.7884666322257,
+       2338.588175194583
+      ],
+      "n": 10,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": 1371.134793739242,
+       "1001": 2190.2886169497506,
+       "1002": 1015.0085502545699,
+       "1003": 2656.805008337309,
+       "1004": 2135.632994156913,
+       "1005": 2181.965146757255,
+       "1006": 1047.892122508143,
+       "1007": 2323.966050426301,
+       "1008": 2773.351558266848,
+       "1009": 2193.954267000139
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     },
+     "fill_rate": {
+      "mean_diff": -0.0035189624786634345,
+      "ci95": [
+       -0.004679745132136322,
+       -0.002358179825190547
+      ],
+      "bootstrap_ci95": [
+       -0.004637547213236643,
+       -0.002387673491912275
+      ],
+      "n": 10,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": -0.0018706017271712394,
+       "1001": -0.0038294791693116448,
+       "1002": -0.0003824460047663347,
+       "1003": -0.004180331676055249,
+       "1004": -0.00438247027672678,
+       "1005": -0.004438281051045823,
+       "1006": -0.001642609618002444,
+       "1007": -0.005395078816369581,
+       "1008": -0.006507192574343623,
+       "1009": -0.0025611338728416255
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     }
+    },
+    "B3_restore_joint_notransfer": {
+     "net_cost": {
+      "mean_diff": -3394.2159840818376,
+      "ci95": [
+       -3596.184226789307,
+       -3192.247741374368
+      ],
+      "bootstrap_ci95": [
+       -3581.8526275542185,
+       -3215.550168085753
+      ],
+      "n": 10,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": -3554.2335732966894,
+       "1001": -3099.556314898713,
+       "1002": -3535.9507964542718,
+       "1003": -2988.9112309115008,
+       "1004": -4035.6844164355425,
+       "1005": -3327.931344990793,
+       "1006": -3698.4476060972083,
+       "1007": -3248.9570753079606,
+       "1008": -3035.334790826193,
+       "1009": -3417.1526915995055
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     },
+     "fill_rate": {
+      "mean_diff": 0.01333364907729343,
+      "ci95": [
+       0.012549208189285723,
+       0.014118089965301136
+      ],
+      "bootstrap_ci95": [
+       0.012563804419048218,
+       0.014085997007872973
+      ],
+      "n": 10,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": 0.01470288598921754,
+       "1001": 0.013046351803379319,
+       "1002": 0.01405717240363924,
+       "1003": 0.01250129144975387,
+       "1004": 0.014653319793587638,
+       "1005": 0.012886036557311464,
+       "1006": 0.013645280732815346,
+       "1007": 0.011631318637879473,
+       "1008": 0.011345401982953529,
+       "1009": 0.014867431422396882
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     }
+    }
+   },
+   "excluding_cutoff": {
+    "B2_restore_indep": {
+     "net_cost": {
+      "mean_diff": -105.2363485502387,
+      "ci95": [
+       -537.5340228245191,
+       327.0613257240417
+      ],
+      "bootstrap_ci95": [
+       -505.4848013362501,
+       304.28654719726273
+      ],
+      "n": 70,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": -931.5868527099041,
+       "1001": -353.23092788141884,
+       "1002": -640.0461187945912,
+       "1003": 744.4677072533274,
+       "1004": -187.41947341940664,
+       "1005": 903.7796705838658,
+       "1006": -1197.5560177285308,
+       "1007": 198.3055337381915,
+       "1008": 453.04699668970926,
+       "1009": -42.12400323362921
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     },
+     "fill_rate": {
+      "mean_diff": 0.0010011364849230992,
+      "ci95": [
+       4.72653034901293e-05,
+       0.001955007666356069
+      ],
+      "bootstrap_ci95": [
+       8.239815499180271e-05,
+       0.0018830055200319046
+      ],
+      "n": 70,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": 0.0026673617358506136,
+       "1001": 0.002062043860539415,
+       "1002": 0.002086325706552396,
+       "1003": 0.0003787286677377726,
+       "1004": 0.0010179113029691958,
+       "1005": -0.0010398945799096695,
+       "1006": 0.0032344304455941115,
+       "1007": -0.00029147852355172955,
+       "1008": -0.0012366144465030418,
+       "1009": 0.00113255067995193
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     }
+    },
+    "B3_restore_joint_notransfer": {
+     "net_cost": {
+      "mean_diff": -4875.767099880586,
+      "ci95": [
+       -5172.178859292125,
+       -4579.355340469047
+      ],
+      "bootstrap_ci95": [
+       -5164.311503370857,
+       -4637.482925014566
+      ],
+      "n": 70,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": -5054.88551745854,
+       "1001": -4971.288608821707,
+       "1002": -4757.696840848083,
+       "1003": -4341.483545766004,
+       "1004": -5134.802490841955,
+       "1005": -4495.13914117706,
+       "1006": -5978.116877840133,
+       "1007": -5010.652076061291,
+       "1008": -4515.084346109112,
+       "1009": -4498.521553881982
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     },
+     "fill_rate": {
+      "mean_diff": 0.015013918807497955,
+      "ci95": [
+       0.014333140287960289,
+       0.01569469732703562
+      ],
+      "bootstrap_ci95": [
+       0.014414262275305106,
+       0.015663504066999148
+      ],
+      "n": 70,
+      "n_seeds": 10,
+      "mean_diff_by_seed": {
+       "1000": 0.015696737392373792,
+       "1001": 0.015485903839589492,
+       "1002": 0.014443934365423572,
+       "1003": 0.014527409476859996,
+       "1004": 0.016096630900211833,
+       "1005": 0.013773542589046632,
+       "1006": 0.017212498945289072,
+       "1007": 0.014505977403402362,
+       "1008": 0.01371138925701308,
+       "1009": 0.01468516390576973
+      },
+      "note": "Paired within each scenario. Resample seeds as blocks with fixed scenario weights. Simulation uncertainty only."
+     }
+    }
+   }
+  },
+  "solve_time_mean": 0.16121122159063817,
   "lp_fallbacks": 0
  },
  "sensitivity": {
   "penalty_mult": {
    "1.6": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 270723.2883840257,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 270723.28865793045,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.5390893975153136,
-     "waste_rate": 0.010919860406085355,
-     "net_cost": 263684.54554306524,
+     "fill_rate": 0.5390893844558781,
+     "waste_rate": 0.010919858226111767,
+     "net_cost": 263684.54591128643,
      "trips": 0.0
     }
    },
    "3.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7881189798794028,
-     "waste_rate": 0.007609469013866187,
-     "net_cost": 329838.8277621497,
-     "trips": 91.0
+     "fill_rate": 0.7875086659087206,
+     "waste_rate": 0.007436861429057171,
+     "net_cost": 329869.56863948936,
+     "trips": 87.0
     }
    },
    "5.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 410519.12296906114,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 410519.13196742226,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7935688414328533,
-     "waste_rate": 0.007006565573070105,
-     "net_cost": 409870.2090816742,
-     "trips": 142.33333333333334
+     "fill_rate": 0.7934579638299836,
+     "waste_rate": 0.007267318282275902,
+     "net_cost": 410146.4965638502,
+     "trips": 139.66666666666666
     }
    }
   },
   "transfer_mult": {
    "0.5": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7889093875313179,
-     "waste_rate": 0.007266019127137032,
-     "net_cost": 328547.60995034076,
-     "trips": 102.33333333333333
+     "fill_rate": 0.7890997653890697,
+     "waste_rate": 0.006990168128494847,
+     "net_cost": 328409.2061199506,
+     "trips": 103.66666666666667
     }
    },
    "1.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7881189798794028,
-     "waste_rate": 0.007609469013866187,
-     "net_cost": 329838.8277621497,
-     "trips": 91.0
+     "fill_rate": 0.7875086659087206,
+     "waste_rate": 0.007436861429057171,
+     "net_cost": 329869.56863948936,
+     "trips": 87.0
     }
    },
    "2.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7850936040317794,
-     "waste_rate": 0.007987810646592064,
-     "net_cost": 332350.4596547811,
-     "trips": 75.33333333333333
+     "fill_rate": 0.7846942756841194,
+     "waste_rate": 0.00745649267717343,
+     "net_cost": 332085.1792815085,
+     "trips": 69.66666666666667
     }
    }
   },
   "shelf_scale": {
    "0.6": {
     "B2_restore_indep": {
-     "fill_rate": 0.789161527987261,
-     "waste_rate": 0.022208127757311787,
-     "net_cost": 331298.78682094655,
+     "fill_rate": 0.7891615121343089,
+     "waste_rate": 0.022208125922652772,
+     "net_cost": 331298.79067619395,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7865700729566697,
-     "waste_rate": 0.01538380316217638,
-     "net_cost": 332109.8276148422,
-     "trips": 89.33333333333333
+     "fill_rate": 0.7878080109024398,
+     "waste_rate": 0.015328241509017126,
+     "net_cost": 331873.1450011023,
+     "trips": 97.0
     }
    },
    "1.0": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7881189798794028,
-     "waste_rate": 0.007609469013866187,
-     "net_cost": 329838.8277621497,
-     "trips": 91.0
+     "fill_rate": 0.7875086659087206,
+     "waste_rate": 0.007436861429057171,
+     "net_cost": 329869.56863948936,
+     "trips": 87.0
     }
    },
    "1.6": {
     "B2_restore_indep": {
-     "fill_rate": 0.7905286442230874,
-     "waste_rate": 0.00025635591192734765,
-     "net_cost": 325086.2807620742,
+     "fill_rate": 0.7905286283400409,
+     "waste_rate": 0.0002563556788771038,
+     "net_cost": 325086.28507189575,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7874646640732278,
-     "waste_rate": 0.00015793619667404612,
-     "net_cost": 327826.3953611981,
-     "trips": 82.33333333333333
+     "fill_rate": 0.788321222847239,
+     "waste_rate": 0.00017653165636255717,
+     "net_cost": 327621.51221380086,
+     "trips": 86.0
     }
    }
   },
   "min_shipment": {
    "10": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7880307539894481,
-     "waste_rate": 0.008059272904302929,
-     "net_cost": 329742.08818408137,
-     "trips": 94.66666666666667
+     "fill_rate": 0.7878979059547545,
+     "waste_rate": 0.007837423029892933,
+     "net_cost": 329611.4141690524,
+     "trips": 92.0
     }
    },
    "20": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7881189798794028,
-     "waste_rate": 0.007609469013866187,
-     "net_cost": 329838.8277621497,
-     "trips": 91.0
+     "fill_rate": 0.7875086659087206,
+     "waste_rate": 0.007436861429057171,
+     "net_cost": 329869.56863948936,
+     "trips": 87.0
     }
    },
    "40": {
     "B2_restore_indep": {
-     "fill_rate": 0.7897696900169603,
-     "waste_rate": 0.01086546477446942,
-     "net_cost": 328286.27909551095,
+     "fill_rate": 0.7897696742254275,
+     "waste_rate": 0.0108654632284683,
+     "net_cost": 328286.2829618388,
      "trips": 0.0
     },
     "B4_full_or": {
-     "fill_rate": 0.7861479342006823,
-     "waste_rate": 0.007024822104310724,
-     "net_cost": 331333.5098129233,
-     "trips": 86.0
+     "fill_rate": 0.7854605453279082,
+     "waste_rate": 0.007380791816114026,
+     "net_cost": 331445.3592342128,
+     "trips": 82.0
     }
    }
   }
  },
  "environment": {
-  "python": "3.12.3",
-  "numpy": "1.26.4",
-  "scipy": "1.11.4",
-  "sklearn": "1.4.2",
-  "pandas": "2.1.4",
-  "pyarrow": "14.0.2",
-  "matplotlib": "3.6.3"
+  "python": "3.13.9",
+  "numpy": "2.3.5",
+  "scipy": "1.16.3",
+  "sklearn": "1.7.2",
+  "pandas": "2.3.3",
+  "pyarrow": "21.0.0",
+  "matplotlib": "3.10.6"
  },
- "runtime_sec": 4057.965215444565
+ "runtime_sec": 540.4375958442688
 }
