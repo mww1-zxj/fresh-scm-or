@@ -1,4 +1,4 @@
-sku,product_id,first_category_id,second_category_id,mean_daily_sales_scaled,mean_stockout_hours,abc,train_sales_share,shelf_days,cost,price
+sku,product_id,first_category_id,second_category_id,mean_daily_volume_scaled,mean_stockout_hours,abc,train_volume_share,shelf_days,cost,price
 0,4,29,78,4.897777777777778,3.361111111111111,A,0.05590783324803837,4,7.250190933209334,14.778269218777941
 1,6,20,50,1.0277777777777777,3.4944444444444445,C,0.011732020361714042,1,9.551371380490387,15.617679576229662
 2,19,4,28,2.788333333333333,4.016666666666667,A,0.031828654159698794,4,4.60033256982245,9.311680674535902

@@ -7,11 +7,24 @@ Forecast wiring (attribution ladder):
 - B2_static_profile: static profile of RESTORED demand (control group;
   B1->B2_static isolates restoration, B2_static->B2 isolates forecasting).
 - B2/B3/B4: daily rolling forecast (forecast.rolling_epoch_forecast:
-  Poisson mean + P90 quantile refit each test day on restored series).
+  Poisson mean + P90 quantile refit each test day on restored series),
+  stored by forecast origin.  A decision at epoch t consumes only the
+  version issued at the start of t's day (forecast_window), including
+  for horizon spill-over into the next day -- later origins never
+  overwrite the forecast an earlier decision used.
   Planning demand adds a cumulative safety buffer z*sqrt(sum sigma^2)
   spread over the horizon as sqrt-increments, NOT z*sigma per epoch
   linearly accumulated (that inflated B4 inventory ~4x in v1).
 - B5 oracle sees realised demand.
+Initial stock is sized from pre-burn-in history only (days 55-64, before
+the day-65 burn-in start), never from the test window; the burn-in
+policy likewise uses a profile estimated on pre-burn-in data only.
+Independent-warehouse baselines (B0/B1/B2_static/B2) get the same
+lead-time information as the OR model: their order-up-to cover is
+lead+1 epochs (an order placed at t arrives at t+lead and must cover
+demand through t+lead), so supply_delay (lead=2) widens baseline cover
+to 3 epochs instead of leaving it fixed at 2 while B3/B4 replan with
+the new lead parameter.
 Scenarios: 6 balanced + 2 warehouse-imbalance (local surge at store 0,
 DC cutoff at store 1) to test same-city transfer under imbalance while
 keeping the honest balanced-scenario negative result.
@@ -56,16 +69,39 @@ def epoch_series(hourly):
     S,D,H=hourly.shape
     return hourly.reshape(S,D,4,4).sum(3).transpose(0,1,2).reshape(S,D*4)
 
+BURN_EPOCHS = 40  # 10-day burn-in immediately before the test window
+
 def profiles(data, restored):
     obs_ep=epoch_series(data['observed'].astype(float))
     res_ep=epoch_series(restored.astype(float))
-    pre=SELECT_END*4
-    # static profile by epoch-of-day from pre-test period, per series
-    def prof(ep):
+    # static profile by epoch-of-day from data before `pre` epochs, per series
+    def prof(ep,pre):
         p=np.zeros((ep.shape[0],4))
         for e in range(4): p[:,e]=ep[:,e:pre:4].mean(1)
         return p
-    return obs_ep, res_ep, prof(obs_ep), prof(res_ep)
+    pre_test=SELECT_END*4
+    pre_burn=pre_test-BURN_EPOCHS
+    return (obs_ep, res_ep, prof(obs_ep,pre_test), prof(res_ep,pre_test),
+            prof(res_ep,pre_burn))
+
+def initial_inventory(res_ep, init_mult, rng):
+    """Initial stock at burn-in start (day SELECT_END-10), sized from the
+    10 days *before* burn-in only.  The previous version averaged the
+    10 test days themselves, leaking future demand into the starting
+    state of every strategy."""
+    hist=res_ep[:,SELECT_END*4-2*BURN_EPOCHS:SELECT_END*4-BURN_EPOCHS]
+    daily=hist.reshape(hist.shape[0],10,4).sum(2).mean(1)
+    return daily*1.2*init_mult*rng.lognormal(0,0.25,hist.shape[0])
+
+def forecast_window(mu_by_origin, sigma_by_origin, t, length):
+    """Forecast version available to a decision at test epoch t: the
+    origin issued at the start of t's day, epochs t..t+length-1 of that
+    version (length<=5 fits the 8-epoch origin window at any offset).
+    Returns (mu, sigma) each length x S.  Later origins are never read."""
+    origin, offset = divmod(t,4)
+    assert offset+length<=mu_by_origin.shape[2], (t,length,mu_by_origin.shape)
+    return (mu_by_origin[:,origin,offset:offset+length].T,
+            sigma_by_origin[:,origin,offset:offset+length].T)
 
 def planning_demand(mu_h, sigma_h, z=SAFETY_Z):
     """Horizon planning demand: mu plus cumulative safety buffer
@@ -76,12 +112,15 @@ def planning_demand(mu_h, sigma_h, z=SAFETY_Z):
     incr=np.diff(cum,axis=0,prepend=np.zeros_like(cum[:1]))
     return mu_h+z*incr
 
-def make_ctx(data, restored, fc, params=None, only=None):
-    obs_ep,res_ep,prof_obs,prof_res=profiles(data,restored)
+def make_ctx(data, restored, fc, params=None, only=None, trace_orders=False):
+    obs_ep,res_ep,prof_obs,prof_res,prof_res_burn=profiles(data,restored)
     ctx=dict(res_ep=res_ep,prof_obs=prof_obs,prof_res=prof_res,
-             sku_meta=data['sku_meta'],fc_mu=fc['mu'],fc_sigma=fc['sigma'])
+             prof_res_burn=prof_res_burn,sku_meta=data['sku_meta'],
+             fc_mu_by_origin=fc['mu_by_origin'],
+             fc_sigma_by_origin=fc['sigma_by_origin'])
     if params: ctx['params']=params
     if only: ctx['only']=only
+    if trace_orders: ctx['trace_orders']=True
     return ctx
 
 _CACHE={}
@@ -106,17 +145,17 @@ def run_one(args):
     mean=test*dem_mult[:,None]
     k=4.0
     demand=rng.poisson(rng.gamma(k,mean/k)).astype(float)
-    daily=test.reshape(S,10,4).sum(2).mean(1)
-    init=daily*1.2*sc['init']*rng.lognormal(0,0.25,S)
+    init=initial_inventory(res_ep,sc['init'],rng)
     # static-profile forecast series (control / B0 / B1)
     def static_series(prof):
         p=prof*sc['fc']
         return np.stack([p[:,t%4] for t in range(T+4)],axis=1)
     fc_static={'obs':static_series(ctx['prof_obs']),
                'res':static_series(ctx['prof_res'])}
-    # rolling forecast series (B2/B3/B4), scenario-adjusted
-    fc_mu=ctx['fc_mu']*fc_mult[:,None]
-    fc_sigma=ctx['fc_sigma']*fc_mult[:,None]
+    # rolling forecast by origin (B2/B3/B4), scenario-adjusted
+    fc_mu=ctx['fc_mu_by_origin']*fc_mult[:,None,None]
+    fc_sigma=ctx['fc_sigma_by_origin']*fc_mult[:,None,None]
+    cover=sc['lead']+1  # order-up-to cover epochs, same lead info as OR
     dc_cap=DC_CAP_PER_EPOCH*sc['dc']
     dc_by_store=None
     if 'dc_by_store' in sc:
@@ -132,11 +171,14 @@ def run_one(args):
         sim=Simulator(meta,penalty_mult=params.get('penalty_mult'),
                       transfer_mult=params.get('transfer_mult',1.0)).reset(init.copy(),np.random.default_rng(seed+999))
         # 10-day burn-in on pre-test restored demand -> realistic age profile
-        # (identical static-profile policy for every strategy: fair start)
-        burn=res_ep[:,SELECT_END*4-40:SELECT_END*4]
-        for bt in range(40):
-            f=fc_static['res'][:,bt%4]
-            tgt=f+fc_static['res'][:,(bt+1)%4]+np.sqrt(np.maximum(f,1))
+        # (identical static-profile policy for every strategy: fair start;
+        # profile estimated on pre-burn-in data only, so burn-in decisions
+        # do not read the burn-in window itself)
+        burn=res_ep[:,SELECT_END*4-BURN_EPOCHS:SELECT_END*4]
+        prof_burn=ctx['prof_res_burn']*sc['fc']
+        for bt in range(BURN_EPOCHS):
+            f=prof_burn[:,bt%4]
+            tgt=f+prof_burn[:,(bt+1)%4]+np.sqrt(np.maximum(f,1))
             ip=sim.inv+sim.pending+sim.pending2
             sim.step(burn[:,bt],np.maximum(tgt-ip,0),{},lead_epochs=1)
         if 'inv_mult_by_store' in sc:
@@ -146,28 +188,31 @@ def run_one(args):
         model=None
         if strat in OR_STRATEGIES:
             model=_model(meta,strat!='B3_restore_joint_notransfer',params,sc['lead'])
+        orders_trace=[]
         for t in range(T):
             if model is not None:
                 if strat=='B5_oracle':
                     dem_fc=np.stack([demand[:,min(t+h,T-1)] for h in range(4)])
                 else:
-                    dem_fc=planning_demand(
-                        np.stack([fc_mu[:,t+h] for h in range(4)]),
-                        np.stack([fc_sigma[:,t+h] for h in range(4)]))
+                    mu_h,sigma_h=forecast_window(fc_mu,fc_sigma,t,4)
+                    dem_fc=planning_demand(mu_h,sigma_h)
                 order,transfer,_=model.solve(dem_fc,sim.age_profile(),
                     sim.pending,sim.pending2,
                     dc_cap=dc_cap,dc_cap_by_store=dc_by_store)
             else:
                 ip=sim.inv+sim.pending+sim.pending2
                 if strat=='B2_restore_indep':
-                    # rolling forecast, 2-epoch cover + sqrt safety buffer
-                    target=(fc_mu[:,t]+fc_mu[:,t+1]
-                            +SAFETY_Z*np.sqrt(fc_sigma[:,t]**2+fc_sigma[:,t+1]**2))
+                    # rolling forecast (origin version for t's day),
+                    # lead+1 epoch cover + sqrt safety buffer
+                    mu_h,sigma_h=forecast_window(fc_mu,fc_sigma,t,cover)
+                    target=(mu_h.sum(0)
+                            +SAFETY_Z*np.sqrt((sigma_h**2).sum(0)))
                     order=np.maximum(target-ip,0)
                 else:
                     kind='obs' if strat in ('B0_sS_naive','B1_no_restore_indep') else 'res'
                     f=fc_static[kind]
-                    target=f[:,t]+f[:,t+1]+1.0*np.sqrt(np.maximum(f[:,t]+f[:,t+1],1))
+                    cover_fc=f[:,t:t+cover].sum(1)
+                    target=cover_fc+1.0*np.sqrt(np.maximum(cover_fc,1))
                     if strat=='B0_sS_naive':
                         order=np.where(ip<0.6*target,np.maximum(target-ip,0),0)
                     else:
@@ -179,8 +224,10 @@ def run_one(args):
                             order[fdc*N_SKU:(fdc+1)*N_SKU]=seg*dc_by_store[fdc]/max(seg.sum(),1e-9)
                 if order.sum()>dc_cap: order*=dc_cap/order.sum()
                 transfer={}
+            if ctx.get('trace_orders'): orders_trace.append(np.asarray(order,float).copy())
             sim.step(demand[:,t],order,transfer,lead_epochs=sc['lead'])
         r=sim.finalize(); r['scenario']=scen_name; r['seed']=seed; r['strategy']=strat
+        if ctx.get('trace_orders'): r['orders']=orders_trace
         if model is not None:
             r['solve_time_mean']=float(np.mean(model.solve_times)); r['lp_fallbacks']=model.lp_fallbacks
         out[strat]=r
@@ -189,7 +236,13 @@ def run_one(args):
 def _run_tasks(tasks, workers):
     if workers>1:
         from multiprocessing import Pool
-        with Pool(workers) as pool: return pool.map(run_one,tasks)
+        out=[]
+        with Pool(workers) as pool:
+            for i,res in enumerate(pool.imap(run_one,tasks,chunksize=1),1):
+                out.append(res)
+                if i%5==0 or i==len(tasks):
+                    print(f'  backtest tasks {i}/{len(tasks)}',flush=True)
+        return out
     return [run_one(t) for t in tasks]
 
 def run_backtest(data, restored, fc, seeds=range(10), workers=4):

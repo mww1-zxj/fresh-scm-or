@@ -37,23 +37,38 @@ class Simulator:
         prof=np.zeros((self.S,AGE_BUCKETS)); prof[:,:6]=self.lots[:,:6]; prof[:,6]=self.lots[:,6:].sum(1)
         return prof
     def step(self, demand, order, transfer, lead_epochs=1):
-        """transfer: dict lane_idx -> per-SKU qty array. Returns epoch record."""
+        """transfer: dict lane_idx -> per-SKU qty array (K,) executed FIFO
+        oldest-first, or per-SKU x age-bucket array (K, AGE_BUCKETS)
+        executed lot-exactly as the OR model planned (bucket b = remaining
+        b+1 epochs, last bucket = long >6, taken oldest-first within the
+        long tail).  Same remaining life into dest either way.
+        Returns epoch record."""
         # arrivals
         arr=self.pending.copy(); self.pending=self.pending2.copy(); self.pending2=np.zeros(self.S)
         for i in range(self.S):
             if arr[i]>0: self.lots[i,min(int(self.shelf_ep[i])-1,MAX_R-1)]+=arr[i]
-        # transfers (FIFO out of source, same remaining life into dest)
+        # transfers
         tcost=0.; trips=0
         for li,(u,v,hrs,fixed,var) in enumerate(LANES):
             q=np.asarray(transfer.get(li,np.zeros(self.n_sku)),float)
             if q.sum()<=0: continue
             trips+=1; tcost+=(fixed+var*q.sum())*self.transfer_mult
             for k in range(self.n_sku):
-                need=q[k]; src=u*self.n_sku+k; dst=v*self.n_sku+k
-                for b in range(MAX_R):
-                    if need<=1e-9: break
-                    take=min(self.lots[src,b],need)
-                    self.lots[src,b]-=take; self.lots[dst,b]+=take; need-=take
+                src=u*self.n_sku+k; dst=v*self.n_sku+k
+                if q.ndim==2:
+                    for bb in range(q.shape[1]):
+                        need=q[k,bb]
+                        cols=range(bb,MAX_R) if bb==AGE_BUCKETS-1 else (bb,)
+                        for b in cols:
+                            if need<=1e-9: break
+                            take=min(self.lots[src,b],need)
+                            self.lots[src,b]-=take; self.lots[dst,b]+=take; need-=take
+                else:
+                    need=q[k]
+                    for b in range(MAX_R):
+                        if need<=1e-9: break
+                        take=min(self.lots[src,b],need)
+                        self.lots[src,b]-=take; self.lots[dst,b]+=take; need-=take
         # demand FIFO
         sales=np.minimum(demand,self.inv); rem=sales.copy()
         for b in range(MAX_R):

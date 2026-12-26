@@ -3,8 +3,12 @@ Extract city_id=0, stores [18,235,263], 40 SKUs common to all 3 stores,
 core window hours [6:22] only (night stock status is unreliable:
 stock_hour6_22_cnt=0 days still show night status=1).
 SKU selection and ABC classes use the TRAIN period only (first TRAIN_DAYS
-dates): scoring a SKU on full-period sales/stockout would leak the
-selection/test period into the sample definition.
+dates): scoring a SKU on full-period volume/stockout would leak the
+selection/test period into the sample definition.  ABC is by sales
+*volume* contribution: sale_amount is exactly sum(hours_sale) (verified
+on the extracted rows, max abs diff ~1e-15) in publisher-scaled units --
+the dataset carries no price, so it cannot be revenue, and earlier docs
+calling it 销售额 (revenue) were wrong.
 hours_sale is publisher-scaled; multiplied by unit_scale=10 -> business units.
 Download: https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K
 """
@@ -23,26 +27,27 @@ def download(dest):
     return h
 
 def select_skus(sub, n=N_SKU, train_days=TRAIN_DAYS):
-    """Common SKUs ranked by 0.7*sales pct + 0.3*stockout pct, computed on
+    """Common SKUs ranked by 0.7*volume pct + 0.3*stockout pct, computed on
     the first `train_days` dates only (no selection/test leakage)."""
     dates = sorted(sub.dt.unique().tolist())
     tr = sub[sub.dt.isin(dates[:train_days])]
     g = tr.groupby(['store_id','product_id']).size().unstack(0)
     common = g.dropna(); common = common[(common==train_days).all(axis=1)]
     cs = tr[tr.product_id.isin(common.index)]
-    agg = cs.groupby('product_id').agg(sales=('sale_amount','mean'),
-            sales_total=('sale_amount','sum'),
+    agg = cs.groupby('product_id').agg(volume=('sale_amount','mean'),
+            volume_total=('sale_amount','sum'),
             so=('stock_hour6_22_cnt','mean'), cat=('first_category_id','first'),
             cat2=('second_category_id','first'))
-    agg['score'] = 0.7*agg.sales.rank(pct=True) + 0.3*agg.so.rank(pct=True)
+    agg['score'] = 0.7*agg.volume.rank(pct=True) + 0.3*agg.so.rank(pct=True)
     chosen = agg.sort_values('score', ascending=False).head(n)
     return chosen, len(common)
 
 def abc_pareto(chosen, a_share=0.70, b_share=0.90):
-    """ABC by train-period sales Pareto: A = smallest set of SKUs covering
-    >=a_share of train sales, B = next SKUs until >=b_share, C = rest.
-    Returns {product_id: (abc, train_sales_share)}."""
-    tot = chosen['sales_total'].sort_values(ascending=False)
+    """ABC by train-period sales-volume Pareto (sale_amount = sum of
+    hours_sale, scaled units, not revenue): A = smallest set of SKUs
+    covering >=a_share of train volume, B = next SKUs until >=b_share,
+    C = rest.  Returns {product_id: (abc, train_volume_share)}."""
+    tot = chosen['volume_total'].sort_values(ascending=False)
     share = tot/tot.sum(); cum = share.cumsum()
     out = {}
     for pid in tot.index:
@@ -80,9 +85,9 @@ def extract(parquet_path):
             if si==0:
                 r = chosen.loc[pid]
                 sku_meta.append(dict(sku=ki, product_id=int(pid), first_category_id=int(r['cat']),
-                    second_category_id=int(r['cat2']), mean_daily_sales_scaled=float(r['sales']),
+                    second_category_id=int(r['cat2']), mean_daily_volume_scaled=float(r['volume']),
                     mean_stockout_hours=float(r['so']),
-                    abc=abc[pid][0], train_sales_share=abc[pid][1]))
+                    abc=abc[pid][0], train_volume_share=abc[pid][1]))
     # assumed cost/shelf by category (stated assumption, semi-physical layer)
     rng = np.random.default_rng(7)
     for m in sku_meta:

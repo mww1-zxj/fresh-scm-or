@@ -143,7 +143,7 @@ class TestRestorationSelection(unittest.TestCase):
         self.assertNotIn(UPPER_BOUND,scores); self.assertNotIn('naive_masked',scores)
     def test_abc_pareto_by_sales(self):
         import pandas as pd
-        chosen=pd.DataFrame({'sales_total':[70.,15.,10.,5.]},index=[1,2,3,4])
+        chosen=pd.DataFrame({'volume_total':[70.,15.,10.,5.]},index=[1,2,3,4])
         abc=abc_pareto(chosen)
         self.assertEqual(abc[1][0],'A'); self.assertEqual(abc[2][0],'B'); self.assertEqual(abc[4][0],'C')
         self.assertAlmostEqual(abc[1][1],0.7)

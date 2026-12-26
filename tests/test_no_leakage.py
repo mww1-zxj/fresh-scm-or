@@ -81,13 +81,21 @@ class TestTamperInvariance(unittest.TestCase):
         self.assertEqual(best1,best2)
         for k in sel1: self.assertAlmostEqual(sel1[k],sel2[k],places=9)
     def test_rolling_forecast_unchanged_by_future_tamper(self):
+        # Origin-75 version (targets days 75-76) must not move when day-75+
+        # realised demand is tampered: it was issued before day 75.  The
+        # origin-76 version legitimately retrains on day 75 and may move --
+        # that is exactly why versions are stored by origin and day-75
+        # decisions must consume the origin-75 version, not a flat array
+        # overwritten by origin 76.
         data=full_fake_data()
         restored=data['observed'].astype(float)*1.2
-        bad_restored=restored.copy(); bad_restored[:,77:]=999.0
+        bad_restored=restored.copy(); bad_restored[:,75:]=999.0
         fc1=rolling_epoch_forecast(data,restored,first_day=75,n_days=2,max_iter=10)
         fc2=rolling_epoch_forecast(data,bad_restored,first_day=75,n_days=2,max_iter=10)
-        np.testing.assert_allclose(fc1['mu'],fc2['mu'])
-        np.testing.assert_allclose(fc1['sigma'],fc2['sigma'])
+        self.assertEqual(fc1['mu_by_origin'].shape,(120,2,8))
+        np.testing.assert_allclose(fc1['mu_by_origin'][:,0],fc2['mu_by_origin'][:,0])
+        np.testing.assert_allclose(fc1['sigma_by_origin'][:,0],fc2['sigma_by_origin'][:,0])
+        self.assertFalse(np.allclose(fc1['mu_by_origin'][:,1],fc2['mu_by_origin'][:,1]))
     def test_select_skus_unchanged_by_test_tamper(self):
         import pandas as pd
         rng=np.random.default_rng(0)
@@ -111,7 +119,7 @@ class TestTamperInvariance(unittest.TestCase):
         chosen2,n2=select_skus(bad,n=40)
         self.assertEqual(n1,n2)
         self.assertEqual(sorted(chosen1.index),sorted(chosen2.index))
-        np.testing.assert_allclose(chosen1['sales_total'].sort_index(),
-                                   chosen2['sales_total'].sort_index())
+        np.testing.assert_allclose(chosen1['volume_total'].sort_index(),
+                                   chosen2['volume_total'].sort_index())
 
 if __name__=='__main__': unittest.main()

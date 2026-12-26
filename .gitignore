@@ -3,3 +3,6 @@ __pycache__/
 data/frn_train.parquet
 面试讲述稿.md
 简历项目条目.md
+outputs/backtest_rows.csv
+outputs/partial.json
+outputs/checkpoint_*
